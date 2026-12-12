@@ -5,8 +5,10 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function myEmail() { return request.auth.token.email.lower(); }
-    // The owner is fixed here. To change owner, change this email and Publish.
-    function isOwner() { return signedIn() && myEmail() == 'muhosamakh@gmail.com'; }
+    // Owners: add more emails to this list (lowercase, in quotes, comma between), then Publish.
+    function isOwner() { return signedIn() && myEmail() in [
+      'muhosamakh@gmail.com'
+    ]; }
     function isDriver() {
       return signedIn() && exists(/databases/$(database)/documents/users/$(myEmail()))
         && get(/databases/$(database)/documents/users/$(myEmail())).data.role == 'driver';
