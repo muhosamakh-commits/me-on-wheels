@@ -169,7 +169,7 @@ let perms={all:{},by:{}},pmWho='',unsubPerm=null;
 const permOf=n=>({...PDEF,...(perms.all||{}),...((perms.by||{})[n]||{})});
 const myPerm=()=>window.ME&&ME.role==='driver'?permOf(ME.name):null;
 function applyPerms(){const p=myPerm(),b=document.body;b.classList.toggle('noexp',!!p&&!p.exp);b.classList.toggle('nomoney',!!p&&!p.money);b.classList.toggle('nocar',!!p&&!p.car);
-  ['#bFuel','#bExp','#bLit','#bPump','#bCat'].forEach(i=>{const t=$(i)&&$(i).closest('.two');if(t)t.hidden=!!p&&!p.exp})}
+  ['#bFuel','#bExp','#bLit','#bPump','#bCat'].forEach(i=>{const t=$(i)&&$(i).closest('.grp');if(t)t.hidden=!!p&&!p.exp})}
 function listenPerms(){if(unsubPerm)unsubPerm();unsubPerm=FB.listenPerms(v=>{perms={all:v.all||{},by:v.by||{}};applyPerms();renderPerms();renderToday()},()=>{})}
 function renderPerms(){if(!$('#pmWho'))return;const w=$('#pmWho');w.innerHTML='<option value="">All drivers</option>'+drivers.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');if(pmWho&&!drivers.includes(pmWho))pmWho='';w.value=pmWho;
   const ov=pmWho&&(perms.by||{})[pmWho],p=pmWho?permOf(pmWho):{...PDEF,...(perms.all||{})};

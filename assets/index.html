@@ -152,10 +152,14 @@ body[data-role=driver] #drivers>:not(.acct){display:none!important}
 .page h2{font-size:24px}
 .sub{color:var(--mut);font-size:14px;margin:-6px 0 0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grp{display:grid;gap:10px;border:1px solid var(--ln);border-radius:var(--r);padding:12px;background:var(--card)}.grp h3{font-size:15px;margin:0}
 .rrow{display:grid;gap:8px;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px}
 .rrow .hd{display:flex;justify-content:space-between;align-items:center;font-weight:800}
 .rrow .hd button{min-height:36px;padding:4px 12px;background:none;color:var(--mut);font-size:14px}
 .rrow .g{display:grid;grid-template-columns:110px 1fr;gap:8px}
+.ft{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:6px;align-items:end}
+#sTrip,.rtrip{min-height:48px;padding:0;font-size:22px;font-weight:800;background:var(--card);border:1.5px solid var(--ln);color:var(--mut)}
+#sTrip[aria-pressed=true],.rtrip[aria-pressed=true]{background:var(--em);border-color:var(--em);color:#0a0a0a}
 .src{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .src button{min-height:44px;background:var(--card);border:1.5px solid var(--ln);font-size:15px}
 .src button[aria-pressed=true]{background:var(--em);border-color:var(--em);color:#0a0a0a}
@@ -186,16 +190,12 @@ tfoot td{font-weight:800;border-bottom:0}
     <label><span>Vehicle <span class="req">✱</span></span><select id="bVeh"></select></label>
     <span></span>
   </div>
-  <div class="two">
-    <label>Fuel expense (Rs)<input id="bFuel" inputmode="numeric" placeholder="0"></label>
-    <label>Other expense (Rs)<input id="bExp" inputmode="numeric" placeholder="0"></label>
+  <div class="grp"><h3>⛽ Fuel</h3>
+    <div class="two"><label>Fuel amount (Rs)<input id="bFuel" inputmode="numeric" placeholder="0"></label><label><span>Fuel company <span class="req" id="bCoReq">✱</span></span><select id="bPump"><option value="">Select company…</option><option>PSO</option><option>Shell</option><option>Total</option><option>Attock</option><option>Hascol</option><option>Aramco</option><option>Byco</option><option>Admore</option><option>GO</option><option>Other</option></select></label></div>
+    <div class="two"><label><span>Rate per litre (Rs)</span><input id="bLit" inputmode="decimal" placeholder="Optional"></label><span></span></div>
   </div>
-  <div class="two">
-    <label><span>Rate per litre (Rs)</span><input id="bLit" inputmode="decimal" placeholder="Optional"></label>
-    <label><span>Fuel company <span class="req" id="bCoReq">✱</span></span><input id="bPump" list="cosList" placeholder="PSO, Shell…"></label>
-  </div>
-  <div class="two">
-    <label>Type<select id="bCat"><option>Repair</option><option>Oil change</option><option>Toll/parking</option><option>Car wash</option><option>Other</option></select></label>
+  <div class="grp"><h3>🔧 Other expense</h3>
+    <div class="two"><label>Amount (Rs)<input id="bExp" inputmode="numeric" placeholder="0"></label><label>Type<select id="bCat"><option>Repair</option><option>Oil change</option><option>Toll/parking</option><option>Car wash</option><option>Other</option></select></label></div>
   </div>
   <div id="bRows" style="display:grid;gap:10px"></div>
   <button class="addrow" id="bAdd">+ Add another ride</button>
@@ -350,6 +350,11 @@ details.day .list{margin:0;padding:0 10px 10px}
 .mood-mid{background:#ffc233!important;color:#2b1d00!important;border-color:#ffc233!important}.mood-mid span{color:#4a3500!important;opacity:1!important}
 .mood-top{background:var(--em)!important;color:#0a0a0a!important;border-color:var(--em)!important}.mood-top span{color:#2c3a05!important;opacity:1!important}
 .sum .emo,.kp .emo{float:right;font-size:42px!important;line-height:1;opacity:1!important}
+#pickOv{z-index:35}#pickOv .pick{max-height:60dvh;overflow:auto}
+select{cursor:pointer}
+#sugg{position:fixed;z-index:40;background:var(--card);border:1.5px solid var(--em);border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.45);display:grid;max-height:280px}
+#sugg button{min-height:44px;text-align:start;background:none;border-bottom:1px solid var(--ln);border-radius:0;font-weight:500;padding:8px 12px}
+#sugg button:last-child{border-bottom:0}#sugg button[aria-pressed=true]{color:var(--em);font-weight:800}
 #toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-20px);opacity:0;background:#0a0a0a;color:#fff;border:2px solid var(--em);padding:12px 18px;border-radius:12px;font-weight:600;transition:.2s;z-index:30;max-width:90vw;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast.big{background:var(--em);color:#0a0a0a;border-color:#0a0a0a;text-align:center;padding:14px 22px;font-size:15px}#toast.big{min-width:230px}#toast.big b{white-space:nowrap;display:block;font-size:24px;font-weight:800;line-height:1.1}
@@ -359,7 +364,7 @@ details.day .list{margin:0;padding:0 10px 10px}
   <div class="hd"><h2 id="sTitle">Add ride</h2><button type="button" id="sClose">Close</button></div>
   <div class="amt"><span>Rs</span><input id="sAmt" inputmode="numeric" placeholder="0" aria-label="Amount"></div>
   <div id="sRide" style="display:grid;gap:12px">
-    <div class="two"><label><span>From <span class="req">✱</span></span><input id="sFrom" list="stops" placeholder="Pickup stop"></label><label><span>To <span class="req">✱</span></span><input id="sTo" list="stops" placeholder="Drop stop"></label></div>
+    <div class="ft"><label><span>From <span class="req">✱</span></span><input id="sFrom" list="stops" placeholder="Pickup stop"></label><button type="button" id="sTrip" aria-pressed="false" aria-label="One way. Tap for round trip" title="Round trip">⇄</button><label><span>To <span class="req">✱</span></span><input id="sTo" list="stops" placeholder="Drop stop"></label></div>
     <div class="src" id="sSrc"><button type="button" data-s="Local" aria-pressed="true">Local ride</button><button type="button" data-s="inDrive" aria-pressed="false">inDrive</button></div>
     <label>Distance (km, optional)<input id="sKm" inputmode="decimal" placeholder="Estimated km, e.g. 8"></label>
   </div>
@@ -452,7 +457,7 @@ const COC={"PSO": ["#00843d", "#ffd200", "#00843d"], "Shell": ["#ffd500", "#dd1d
 const coStyle=c=>{const v=COC[c];return v?` style="background:${v[0]};color:${v[1]};box-shadow:inset 0 0 0 2px ${v[2]}"`:''};
 const MOOD_TOP=2000;let targets={},tgtReady=false;const tgtD=n=>num(targets[n])||MOOD_TOP;const tgtOf=L=>{const ds=[...new Set(L.map(x=>x.driver).filter(Boolean))];return ds.length?ds.reduce((a,n)=>a+tgtD(n),0):MOOD_TOP};
 const mood=(v,tg)=>{tg=tg||MOOD_TOP;return v<0?{c:'mood-red',e:'😭',t:'Loss'}:v<tg?{c:'mood-mid',e:'🙂',t:'Okay'}:{c:'mood-top',e:'🥰',t:'Great'}};
-const route=x=>(x.from||x.to)?(x.from||'?')+' → '+(x.to||'?'):'';
+const route=x=>(x.from||x.to)?(x.from||'?')+(x.round?' ⇄ ':' → ')+(x.to||'?'):'';
 const entries=d=>Object.values((d&&d.e)||{}).filter(x=>x&&TYPES[x.type]);
 const ridesOn=(date,skip)=>{const src=date===day?dayDoc:days[date];return entries(src).filter(x=>x.type==='ride'&&x.id!==skip)};
 const byTime=(a,b)=>(a.time||'99').localeCompare(b.time||'99');
@@ -497,7 +502,7 @@ let unsubDrv=null;function listenDrivers(){if(unsubDrv)unsubDrv();unsubDrv=FB.li
 function itemHTML(x,date,n){const ic=x.type==='ride'&&n?'#'+n:{ride:'Ride',fuel:'Fuel',exp:'Exp'}[x.type];
   const title=x.type==='ride'?(route(x)||x.note||'Ride'):x.type==='exp'?(x.cat||'Expense')+(x.place?' · '+x.place:''):'Fuel'+(x.co?(x.area?' · '+x.area:''):(x.place?' · '+x.place:''));
   const sub=[x.time,x.driver,x.type==='ride'&&x.km?fmt(x.km)+' km':'',x.lit?num(x.lit).toFixed(1)+' L · Rs '+(x.rate||(x.amt/x.lit).toFixed(1))+'/L':'',x.work||'',x.odo?'at '+fmt(x.odo)+' km':'',x.type!=='ride'||route(x)?x.note||'':''].filter(Boolean).join(' · ');
-  const chip=(x.type==='ride'&&x.src?`<span class="chip ${x.src==='inDrive'?'in':''}">${esc(x.src)}</span>`:'')+(x.co?`<span class="cobadge"${coStyle(x.co)}>${esc(x.co)}</span>`:'')+(x.veh?`<span class="vplate">${esc(x.veh)}</span>`:'');
+  const chip=(x.type==='ride'&&x.src?`<span class="chip ${x.src==='inDrive'?'in':''}">${esc(x.src)}</span>`:'')+(x.round?'<span class="chip">Round trip</span>':'')+(x.co?`<span class="cobadge"${coStyle(x.co)}>${esc(x.co)}</span>`:'')+(x.veh?`<span class="vplate">${esc(x.veh)}</span>`:'');
   return `<button class="item" data-open="${esc(x.id)}" data-date="${date}"><span class="ic ${x.type}">${ic}</span><span class="tx"><b>${esc(title)}</b><small>${chip?chip.replace('margin-left','x')+' ':''}${esc(sub||(chip?'':'No time'))}</small></span><span class="am ${x.type==='fuel'||x.type==='exp'?'neg':''}">${x.type==='fuel'||x.type==='exp'?'−':''}${rs(x.amt)}</span></button>`}
 function renderOil(){const al=vehicles.map(v=>({v,o:oilStat(v)})).filter(a=>a.o);
   $('#oilAlerts').innerHTML=al.map(a=>`<div class="oil ${a.o.lv}"><span class="vplate">${esc(a.v.reg)}</span><span>${esc(oilText(a.o))}</span></div>`).join('')}
@@ -554,6 +559,8 @@ $('#dayIn').onchange=e=>{if(e.target.value){day=e.target.value;listenDay()}};
 $$('[data-new]').forEach(b=>b.onclick=()=>openSheet(b.dataset.new,null,day));
 
 // ---------- Sheet
+let sRound=false;function setTrip(v){sRound=!!v;const b=$('#sTrip');b.setAttribute('aria-pressed',String(sRound));b.textContent='⇄';b.setAttribute('aria-label',sRound?'Round trip. Tap for one way':'One way. Tap for round trip')}
+$('#sTrip').onclick=()=>{setTrip(!sRound);toast(sRound?'Round trip':'One way')};
 function setSrc(s){sSrc=s;$$('#sSrc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s))}
 $$('#sSrc button').forEach(b=>b.onclick=()=>setSrc(b.dataset.s));
 let sCat='Fuel',dueTouched=false,sCo='';
@@ -578,7 +585,7 @@ function openSheet(type,x,date){if(type==='exp')type='fuel';sType=type;editing=x
   $('#sTitle').textContent=type==='ride'?(x?'Edit ride':'Add ride #'+(ridesOn(date).length+1)):(x?'Edit ':'Add ')+'expense';
   $('#sRide').hidden=type!=='ride';$('#sExp').hidden=type!=='fuel';setCat(x?(x.type==='exp'?x.cat||'Other':'Fuel'):'Fuel');$('#sMore').hidden=!!x;$('#sDel').hidden=!x;$('#sDel').textContent='Delete this entry';$('#sDel').dataset.armed='';
   $('#sAmt').value=x?x.amt:'';$('#sFrom').value=x?x.from||'':'';$('#sTo').value=x?x.to||'':'';$('#sNote').value=x?x.note||'':'';
-  $('#sTime').value=x?x.time||'':(date===today()?nowT():'');$('#sDate').value=date;setSrc(x?x.src||'Local':LS.get('taxi-src','Local'));
+  $('#sTime').value=x?x.time||'':(date===today()?nowT():'');$('#sDate').value=date;setSrc(x?x.src||'Local':LS.get('taxi-src','Local'));setTrip(x&&x.round);
   $('#sDrv').value=x&&x.driver?x.driver:(drivers.length===1?drivers[0]:x?'':(drivers.includes(shift.driver)?shift.driver:''));
   $('#sVeh').value=x&&x.veh?x.veh:(vehicles.length===1?vehicles[0].reg:x?'':(vehicles.some(v=>v.reg===shift.veh)?shift.veh:carOf($('#sDrv').value)));
   $('#sKm').value=x&&x.km?x.km:'';$('#sPlace').value=x?x.place||'':(LS.get('taxi-places',{}).Fuel||[])[0]||'';$('#sLit').value=x&&x.lit?x.lit:'';$('#sOdo').value=x&&x.odo?x.odo:'';$('#sWork').value=x?x.work||'':'';$('#sDue').value=x&&x.due?x.due:'';dueTouched=!!(x&&x.due);
@@ -598,13 +605,13 @@ let nextN=1;async function saveSheet(again){if(!ready)return toast('Still connec
   if(sType==='fuel'){const co=sCo,ar=$('#sArea').value.trim(),rt=num($('#sRate').value);const pl=sCat==='Fuel'?[co,ar].filter(Boolean).join(' · '):$('#sPlace').value.trim(),lit=num($('#sLit').value),odo=num($('#sOdo').value),wk=$('#sWork').value.trim(),due=num($('#sDue').value);
     if(sCat==='Fuel'&&!co){$('#sCo').scrollIntoView({block:'center'});return toast('Pick the fuel company')}
     if(pl)x.place=pl;if(sCat==='Fuel'&&lit>0)x.lit=lit;if((sCat==='Fuel'||sCat==='Oil change')&&odo>0)x.odo=odo;if(sCat==='Repair'&&wk)x.work=wk;if(sCat==='Fuel'){if(co){x.co=co;LS.set('taxi-co',co)}if(ar){x.area=ar;rememberPlace('Area',ar)}if(rt>0){x.rate=rt;x.lit=+(amt/rt).toFixed(3);if(co){const r=LS.get('taxi-rates',{});r[co]=rt;LS.set('taxi-rates',r)}}}if(sCat==='Oil change'&&odo>0)x.odo=odo;rememberPlace(sCat,pl)}
-  if(sType==='ride'){x.from=$('#sFrom').value.trim();x.to=$('#sTo').value.trim();x.src=sSrc;LS.set('taxi-src',sSrc)}
+  if(sType==='ride'){x.from=$('#sFrom').value.trim();x.to=$('#sTo').value.trim();x.src=sSrc;if(sRound)x.round=true;LS.set('taxi-src',sSrc)}
   LS.set('taxi-drv',x.driver);
   try{if(editing&&editing.date!==date)await patchDay(editing.date,{[x.id]:null});await patchDay(date,{[x.id]:x});
     if(x.veh&&x.cat==='Oil change'&&x.odo>0)await updVeh(x.veh,v=>{v.oilAt=x.odo;v.oilEvery=num(v.oilEvery)||5000;v.next=v.oilAt+v.oilEvery;return v});
     if(x.type==='ride'&&!editing){const prev=ridesOn(date,x.id),n=prev.length+1;nextN=n+1;const sum=prev.reduce((a,r)=>a+num(r.amt),0)+amt;toast('Ride #'+n+' saved',n+' ride'+(n===1?'':'s')+' · '+rs(sum)+(date===today()?' today':' on '+dLabel(date)))}
     else toast((editing?'Updated ':'Saved ')+(x.cat||TYPES[x.type])+' '+rs(amt));
-    if(again){if(sType==='ride')$('#sTitle').textContent='Add ride #'+nextN;$('#sAmt').value='';$('#sKm').value='';$('#sLit').value='';$('#sOdo').value='';$('#sWork').value='';$('#sDue').value='';dueTouched=false;$('#sFrom').value=$('#sTo').value;$('#sTo').value='';$('#sNote').value='';if(date===today())$('#sTime').value=nowT();$('#sAmt').focus()}else closeSheet();
+    if(again){if(sType==='ride')$('#sTitle').textContent='Add ride #'+nextN;$('#sAmt').value='';$('#sKm').value='';$('#sLit').value='';$('#sOdo').value='';$('#sWork').value='';$('#sDue').value='';dueTouched=false;$('#sFrom').value=sRound?$('#sFrom').value:$('#sTo').value;$('#sTo').value='';setTrip(false);$('#sNote').value='';if(date===today())$('#sTime').value=nowT();$('#sAmt').focus()}else closeSheet();
   }catch(err){toast(errMsg(err))}}
 $('#sheet').onsubmit=e=>{e.preventDefault();saveSheet(false)};
 $('#sMore').onclick=()=>saveSheet(true);
@@ -617,11 +624,11 @@ let rows=[];
 const blank=()=>({time:'',from:'',to:'',amt:'',src:LS.get('taxi-src','Local')});
 function renderRows(){$('#bRows').innerHTML=rows.map((r,i)=>`<div class="rrow"><div class="hd">Ride ${i+1}<button data-rm="${i}" aria-label="Remove ride ${i+1}">Remove</button></div>
   <div class="g"><input type="time" data-i="${i}" data-k="time" value="${esc(r.time)}" aria-label="Time"><input data-i="${i}" data-k="amt" inputmode="numeric" placeholder="Amount Rs" value="${esc(r.amt)}" aria-label="Amount"></div>
-  <div class="two"><input data-i="${i}" data-k="from" list="stops" placeholder="From ✱" value="${esc(r.from)}" aria-label="From"><input data-i="${i}" data-k="to" list="stops" placeholder="To ✱" value="${esc(r.to)}" aria-label="To"></div>
+  <div class="ft"><input data-i="${i}" data-k="from" list="stops" placeholder="From ✱" value="${esc(r.from)}" aria-label="From"><button type="button" class="rtrip" data-rt="${i}" aria-pressed="${!!r.round}" aria-label="Round trip">⇄</button><input data-i="${i}" data-k="to" list="stops" placeholder="To ✱" value="${esc(r.to)}" aria-label="To"></div>
   <div class="src"><button type="button" data-ri="${i}" data-s="Local" aria-pressed="${r.src==='Local'}">Local ride</button><button type="button" data-ri="${i}" data-s="inDrive" aria-pressed="${r.src==='inDrive'}">inDrive</button></div></div>`).join('');bTot()}
 function bTot(){const v=rows.filter(r=>num(r.amt)>0),s=v.reduce((a,r)=>a+num(r.amt),0),f=num($('#bFuel').value)+num($('#bExp').value);$('#bInfo').textContent=`${v.length} ride${v.length===1?'':'s'} ${rs(s)} − expenses ${rs(f)}`;$('#bTot').textContent='Saving '+rs(s-f)}
 $('#bRows').oninput=e=>{const t=e.target;if(t.dataset.i){rows[+t.dataset.i][t.dataset.k]=t.value;bTot()}};
-$('#bRows').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rm){rows.splice(+b.dataset.rm,1);if(!rows.length)rows.push(blank());renderRows()}if(b.dataset.ri){rows[+b.dataset.ri].src=b.dataset.s;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}};
+$('#bRows').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rt){const r=rows[+b.dataset.rt];r.round=!r.round;b.setAttribute('aria-pressed',String(r.round));toast(r.round?'Round trip':'One way');return}if(b.dataset.rm){rows.splice(+b.dataset.rm,1);if(!rows.length)rows.push(blank());renderRows()}if(b.dataset.ri){rows[+b.dataset.ri].src=b.dataset.s;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}};
 $('#bAdd').onclick=()=>{rows.push(blank());renderRows();const ins=$$('#bRows .rrow:last-child input');if(ins[1])ins[1].focus()};
 $('#bFuel').oninput=bTot;$('#bExp').oninput=bTot;
 const bq=()=>$$('#bq button').forEach(b=>b.setAttribute('aria-pressed',addD(today(),+b.dataset.bj)===$('#bDate').value));
@@ -631,7 +638,7 @@ $('#bGo').onclick=async()=>{if(!ready)return toast('Still connecting…');const 
   const bad=rows.findIndex(r=>num(r.amt)>0&&(!r.from.trim()||!r.to.trim()));if(bad>=0)return toast('Ride '+(bad+1)+': enter the pickup and drop stops');
   if(!drivers.length||!vehicles.length)return toast('Add drivers and vehicles in the Team tab first');if(!driver){$('#bDrv').focus();return toast('Select the driver from the list')}if(!veh){$('#bVeh').focus();return toast('Select the car from the list')}
   if(f>0&&!$('#bPump').value.trim()){$('#bPump').focus();return toast('Enter the fuel company')}
-  const o={};v.forEach(r=>{const id=uid();o[id]={id,type:'ride',amt:num(r.amt),time:r.time,driver,veh,note:'',from:r.from.trim(),to:r.to.trim(),src:r.src}});
+  const o={};v.forEach(r=>{const id=uid();o[id]={id,type:'ride',amt:num(r.amt),time:r.time,driver,veh,note:'',from:r.from.trim(),to:r.to.trim(),src:r.src,...(r.round?{round:true}:{})}});
   if(f>0){const id=uid(),rt=num($('#bLit').value),co=$('#bPump').value.trim();o[id]={id,type:'fuel',amt:f,time:'',driver,veh,note:''};if(rt>0){o[id].rate=rt;o[id].lit=+(f/rt).toFixed(3)}if(co){o[id].co=co;o[id].place=co}}
   if(ex>0){const id=uid();o[id]={id,type:'exp',cat:$('#bCat').value,amt:ex,time:'',driver,veh,note:''}}
   LS.set('taxi-drv',driver);
@@ -659,7 +666,7 @@ function render(){
   $('#ecat').innerHTML=T.cost?Object.keys(ec).sort((a,b)=>ec[b]-ec[a]).map(c=>`<div class="bar" style="grid-template-columns:96px minmax(0,1fr) 84px"><span>${esc(c)}</span><span class="t"><i class="f" style="height:10px;width:${ec[c]/T.cost*100}%"></i></span><em>${rs(ec[c])}</em></div>`).join(''):'<div class="empty">No expenses this month</div>';
   const rd=all.filter(x=>x.type==='ride'),sg={Local:{n:0,a:0},inDrive:{n:0,a:0}};rd.forEach(x=>{const s=x.src==='inDrive'?'inDrive':x.src==='Local'?'Local':'Not set';(sg[s]=sg[s]||{n:0,a:0});sg[s].n++;sg[s].a+=num(x.amt)});
   const col={Local:'var(--em)',inDrive:'#0a0a0a','Not set':'var(--mut)'};const sk=Object.keys(sg).filter(s=>s!=='Not set'||sg[s].n);
-  $('#split').innerHTML=T.ride?`<div class="sb">${sk.map(s=>`<i style="width:${sg[s].a/T.ride*100}%;background:${col[s]}"></i>`).join('')}</div><table><tbody>${sk.map(s=>`<tr><td><span class="chip ${s==='inDrive'?'in':''}" style="margin:0">${s}</span></td><td>${sg[s].n} rides</td><td>${rs(sg[s].a)}</td><td>${Math.round(sg[s].a/T.ride*100)}%</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No rides this month</div>';
+  $('#split').innerHTML=T.ride?`<div class="sb">${sk.map(s=>`<i style="width:${sg[s].a/T.ride*100}%;background:${col[s]}"></i>`).join('')}</div><table><tbody>${sk.map(s=>`<tr><td><span class="chip ${s==='inDrive'?'in':''}" style="margin:0">${s}</span></td><td>${sg[s].n} rides</td><td>${rs(sg[s].a)}</td><td>${Math.round(sg[s].a/T.ride*100)}%</td></tr>`).join('')}</tbody></table>`+(rd.some(x=>x.round)?`<p class="sub" style="margin:8px 0 0">Round trips: <b>${rd.filter(x=>x.round).length}</b> · ${rs(rd.filter(x=>x.round).reduce((a,x)=>a+num(x.amt),0))}</p>`:''):'<div class="empty">No rides this month</div>';
   const per=ds.map(k=>({k,t:totals(entriesR(days[k]))}));const mx=Math.max(1,...per.map(p=>Math.max(p.t.ride,p.t.cost)));
   $('#bars').innerHTML=per.length?per.map(p=>`<div class="bar"><span>${dLabel(p.k)}</span><span class="t"><i style="width:${p.t.ride/mx*100}%"></i><i class="f" style="width:${p.t.cost/mx*100}%"></i></span><em>${rs(p.t.save)}</em></div>`).join(''):'<div class="empty">No entries this month yet</div>';
   $('#daily').innerHTML=per.length?`<thead><tr><th>Date</th><th>Rides</th><th>Charges</th><th>Fuel</th><th>Other exp.</th><th>Saving</th></tr></thead><tbody>${per.map(p=>`<tr><td>${dLabel(p.k)}</td><td>${p.t.n}</td><td>${rs(p.t.ride)}</td><td>${rs(p.t.fuel)}</td><td>${rs(p.t.exp)}</td><td>${rs(p.t.save)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td>${T.n}</td><td>${rs(T.ride)}</td><td>${rs(T.fuel)}</td><td>${rs(T.exp)}</td><td>${rs(T.save)}</td></tr></tfoot>`:'<tbody><tr><td>No data</td></tr></tbody>';
@@ -704,7 +711,7 @@ let xP=null;const loadX=()=>xP||(xP=new Promise((res,rej)=>{if(window.XLSX)retur
 $('#xl').onclick=async()=>{const b=$('#xl');b.disabled=true;b.textContent='Preparing…';
   try{const X=await loadX(),wb=X.utils.book_new(),ds=Object.keys(days).sort(),all=ds.flatMap(k=>entriesR(days[k]).sort(byTime).map(x=>({...x,date:k})));
     X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([HEAD,...dailyRows()]),'Monthly report');
-    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['Date','Time','Type','Amount','From','To','Source','Km','Driver','Vehicle','Place','Fuel company','Area','Litres','Rs per litre','Odometer','Work','Next oil change','Note'],...all.map(x=>[x.date,x.time||'',x.type==='exp'?x.cat||'Expense':TYPES[x.type],x.amt,x.from||'',x.to||'',x.type==='ride'?x.src||'':'',x.km||'',x.driver||'',x.veh||'',x.place||'',x.co||'',x.area||'',x.lit||'',x.rate||(x.lit?+(x.amt/x.lit).toFixed(1):''),x.odo||'',x.work||'',x.due||'',x.note||''])]),'All entries');
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['Date','Time','Type','Amount','From','To','Source','Round trip','Km','Driver','Vehicle','Place','Fuel company','Area','Litres','Rs per litre','Odometer','Work','Next oil change','Note'],...all.map(x=>[x.date,x.time||'',x.type==='exp'?x.cat||'Expense':TYPES[x.type],x.amt,x.from||'',x.to||'',x.type==='ride'?x.src||'':'',x.round?'Yes':'',x.km||'',x.driver||'',x.veh||'',x.place||'',x.co||'',x.area||'',x.lit||'',x.rate||(x.lit?+(x.amt/x.lit).toFixed(1):''),x.odo||'',x.work||'',x.due||'',x.note||''])]),'All entries');
     const sg={};all.filter(x=>x.type==='ride').forEach(x=>{const s=x.src||'Not set';(sg[s]=sg[s]||[0,0]);sg[s][0]++;sg[s][1]+=num(x.amt)});
     X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['Source','Rides','Ride charges'],...Object.keys(sg).sort().map(s=>[s,...sg[s]])]),'By source');
     const OD=ds.flatMap(k=>odosR(days[k]).map(o=>({...o,date:k})));
@@ -731,7 +738,7 @@ const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 function expLines(L){const ec={};L.filter(x=>x.type==='fuel'||x.type==='exp').forEach(x=>{const c=x.type==='fuel'?'Fuel':(x.cat||'Other');ec[c]=(ec[c]||0)+num(x.amt)});return Object.keys(ec).sort((a,b)=>ec[b]-ec[a]).map(c=>'   '+c+': '+rs(ec[c]))}
 function srcLines(L){const sg={};L.filter(x=>x.type==='ride').forEach(x=>{const s=x.src||'Not set';(sg[s]=sg[s]||{n:0,a:0});sg[s].n++;sg[s].a+=num(x.amt)});return Object.keys(sg).sort().map(s=>'   '+s+': '+plural(sg[s].n,'ride')+' · '+rs(sg[s].a))}
 function monthText(){const ds=Object.keys(days).filter(k=>entriesR(days[k]).length).sort(),all=ds.flatMap(k=>entriesR(days[k])),T=totals(all),[y,m]=month.split('-');
-  const out=['*Me on Wheels · '+MNF[+m-1]+' '+y+' report*'+(fLabel()?'\n_'+fLabel()+'_':''),'','🚕 Rides: '+T.n+' · '+rs(T.ride),...srcLines(all),'','⛽ Expenses: '+rs(T.cost),...expLines(all),...(()=>{const F=all.filter(x=>x.type==='fuel'&&num(x.lit)>0),l=F.reduce((a,x)=>a+num(x.lit),0),a=F.reduce((s,x)=>s+num(x.amt),0);return l?['   Fuel filled: '+l.toFixed(1)+' L · avg Rs '+(a/l).toFixed(1)+'/L']:[]})(),'','✅ *Saving: '+rs(T.save)+'*','Working days: '+ds.length+(ds.length?' · avg saving '+rs(T.save/ds.length)+'/day':'')];
+  const out=['*Me on Wheels · '+MNF[+m-1]+' '+y+' report*'+(fLabel()?'\n_'+fLabel()+'_':''),'','🚕 Rides: '+T.n+' · '+rs(T.ride),...srcLines(all),...(()=>{const r=all.filter(x=>x.round);return r.length?['   Round trips: '+r.length+' · '+rs(r.reduce((a,x)=>a+num(x.amt),0))]:[]})(),'','⛽ Expenses: '+rs(T.cost),...expLines(all),...(()=>{const F=all.filter(x=>x.type==='fuel'&&num(x.lit)>0),l=F.reduce((a,x)=>a+num(x.lit),0),a=F.reduce((s,x)=>s+num(x.amt),0);return l?['   Fuel filled: '+l.toFixed(1)+' L · avg Rs '+(a/l).toFixed(1)+'/L']:[]})(),'','✅ *Saving: '+rs(T.save)+'*','Working days: '+ds.length+(ds.length?' · avg saving '+rs(T.save/ds.length)+'/day':'')];
   const gv={};all.forEach(x=>{if(x.veh)(gv[x.veh]=gv[x.veh]||[]).push(x)});const vn=Object.keys(gv).sort();
   const ovs=vehicles.filter(v=>!fV||v.reg===fV).map(v=>({v,o:oilStat(v)})).filter(a=>a.o);if(ovs.length){out.push('','*Oil change*');ovs.forEach(a=>out.push('   '+a.v.reg+': '+oilText(a.o)))}
   if(vn.length){out.push('','*By vehicle*');vn.forEach(n=>{const t=totals(gv[n]);const km=Object.keys(days).flatMap(k=>odosR(days[k])).filter(o=>o.veh===n).reduce((a,o)=>a+shiftKm(o),0);out.push('   '+n+(vName(n)?' ('+vName(n)+')':'')+': '+plural(t.n,'ride')+' · rides '+rs(t.ride)+' · expenses '+rs(t.cost)+' · saving '+rs(t.save)+(km?' · '+fmt(km)+' km':''))})}
@@ -749,7 +756,7 @@ $('#mEm').addEventListener('click',()=>toast('Opening email… if nothing opens,
 const loadS=src=>new Promise((res,rej)=>{const t=document.createElement('script');t.src=src;t.onload=res;t.onerror=rej;document.head.appendChild(t)});
 let pP=null;const loadP=()=>pP||(pP=(async()=>{if(!window.jspdf)await loadS('lib/jspdf.umd.min.js');await loadS('lib/jspdf.plugin.autotable.min.js');return window.jspdf.jsPDF})().catch(e=>{pP=null;throw e}));
 const logoPng=()=>new Promise(res=>{try{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=192;c.getContext('2d').drawImage(i,0,0,192,192);try{res(c.toDataURL('image/png'))}catch(e){res(null)}};i.onerror=()=>res(null);i.src=document.querySelector('link[rel=icon]').href}catch(e){res(null)}});
-const P=s=>String(s).replace(/→/g,'to').replace(/[−–]/g,'-').replace(/[^\x20-\x7e\xa0-\xff]/g,'');
+const P=s=>String(s).replace(/→/g,'to').replace(/⇄/g,'<->').replace(/[−–]/g,'-').replace(/[^\x20-\x7e\xa0-\xff]/g,'');
 $('#mPdf').onclick=async()=>{const b=$('#mPdf');b.disabled=true;const lbl=b.innerHTML;b.textContent='Preparing…';
  try{const J=await loadP(),img=await logoPng(),doc=new J({unit:'pt',format:'a4'}),W=doc.internal.pageSize.getWidth(),[y,m]=month.split('-');
   const ds=Object.keys(days).filter(k=>entriesR(days[k]).length).sort(),all=ds.flatMap(k=>entriesR(days[k]).sort(byTime).map(x=>({...x,date:k}))),T=totals(all);
@@ -819,6 +826,32 @@ $('#drvList').onclick=async e=>{const b=e.target.closest('[data-rmdrv]');if(!b)r
 
 $('#drvList').addEventListener('change',async e=>{const i=e.target.closest('[data-tgt]');if(!i)return;const t={...targets},v=num(i.value);if(v>0)t[i.dataset.tgt]=v;else delete t[i.dataset.tgt];try{await saveTargets(t);toast('Target for '+i.dataset.tgt+': '+(v>0?rs(v):rs(MOOD_TOP)+' (default)'))}catch(err){toast(errMsg(err))}});
 
+// ---------- One picker for every drop-down (same look everywhere)
+(()=>{const ov=document.createElement('div');ov.className='ov';ov.id='pickOv';ov.hidden=true;
+  ov.innerHTML='<div class="sheet"><div class="grab"></div><div class="hd"><h2 id="pkT"></h2><button type="button" id="pkX">Close</button></div><div class="pick" id="pkL"></div></div>';document.body.appendChild(ov);let sel=null;
+  const title=s=>{const l=s.closest('label');if(l){const c=l.cloneNode(true);c.querySelectorAll('select,.req').forEach(x=>x.remove());const t=c.textContent.trim();if(t)return t}return s.getAttribute('aria-label')||'Choose'};
+  const close=()=>{ov.hidden=true;sel=null};
+  const open=s=>{if(s.disabled)return;sel=s;$('#pkT').textContent=title(s);
+    $('#pkL').innerHTML=[...s.options].filter(o=>!(o.value===''&&/^Select/.test(o.textContent))).map(o=>`<button type="button" data-pv="${esc(o.value)}" aria-pressed="${o.value===s.value}">${esc(o.textContent)}<span>${o.value===s.value?'✓':''}</span></button>`).join('');ov.hidden=false};
+  document.addEventListener('mousedown',e=>{const s=e.target.closest&&e.target.closest('select');if(s){e.preventDefault();open(s)}},true);
+  document.addEventListener('keydown',e=>{const s=e.target;if(s.tagName==='SELECT'&&(e.key===' '||e.key==='Enter'||e.key==='ArrowDown')){e.preventDefault();open(s)}if(e.key==='Escape'&&!ov.hidden)close()},true);
+  $('#pkL').onclick=e=>{const b=e.target.closest('[data-pv]');if(!b||!sel)return;const s=sel;s.value=b.dataset.pv;close();s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))};
+  $('#pkX').onclick=close;ov.onclick=e=>{if(e.target===ov)close()}})();
+
+// ---------- Suggestions (replaces the phone's datalist pop-up, which draws over the page)
+(()=>{const box=document.createElement('div');box.id='sugg';box.hidden=true;document.body.appendChild(box);let cur=null;
+  const conv=r=>(r||document).querySelectorAll('input[list]').forEach(i=>{i.dataset.sugg=i.getAttribute('list');i.removeAttribute('list');i.setAttribute('autocomplete','off')});
+  const opts=(i,all)=>{const dl=document.getElementById(i.dataset.sugg);if(!dl)return[];const q=all?'':i.value.trim().toLowerCase();return[...new Set([...dl.options].map(o=>o.value))].filter(v=>v&&(!q||v.toLowerCase().includes(q))).slice(0,all?12:6)};
+  const show=(i,all)=>{cur=i;const o=opts(i,all);if(!o.length){box.hidden=true;return}const r=i.getBoundingClientRect(),below=innerHeight-r.bottom>o.length*46+10;box.style.left=r.left+'px';box.style.width=Math.max(r.width,160)+'px';box.style.top=below?(r.bottom+4)+'px':'';box.style.bottom=below?'':(innerHeight-r.top+4)+'px';box.innerHTML=o.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${v===i.value.trim()}">${esc(v)}${v===i.value.trim()?' ✓':''}</button>`).join('');box.hidden=false};
+  document.addEventListener('focusin',e=>{const i=e.target;if(i.dataset&&i.dataset.sugg){box.dataset.typed='';show(i,true)}});
+  document.addEventListener('click',e=>{const i=e.target;if(i.dataset&&i.dataset.sugg&&box.hidden&&Date.now()-lastPick>500)show(i,true)});
+  document.addEventListener('input',e=>{const i=e.target;if(i.dataset&&i.dataset.sugg&&i===document.activeElement){box.dataset.typed=1;show(i)}});
+  document.addEventListener('focusout',()=>setTimeout(()=>{if(!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.sugg))box.hidden=true},120));
+  let lastPick=0;box.addEventListener('pointerdown',e=>e.preventDefault());box.addEventListener('mousedown',e=>e.preventDefault());
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||!cur)return;lastPick=Date.now();box.dataset.typed='';cur.value=b.dataset.v;cur.dispatchEvent(new Event('input',{bubbles:true}));cur.dispatchEvent(new Event('change',{bubbles:true}));box.hidden=true});
+  const re=()=>{if(!box.hidden&&cur&&document.activeElement===cur)show(cur,!box.dataset.typed)};addEventListener('scroll',re,true);addEventListener('resize',re);
+  new MutationObserver(()=>conv()).observe(document.body,{childList:true,subtree:true});conv()})();
+
 
 let logins=[],unsubLog=null,lgRole='driver';
 const setLgRole=r=>{lgRole=r;$$('#lgRole button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===r));$('#wLgDrv').hidden=r!=='driver';$('#wLgName').hidden=r==='driver'};
@@ -838,7 +871,7 @@ let perms={all:{},by:{}},pmWho='',unsubPerm=null;
 const permOf=n=>({...PDEF,...(perms.all||{}),...((perms.by||{})[n]||{})});
 const myPerm=()=>window.ME&&ME.role==='driver'?permOf(ME.name):null;
 function applyPerms(){const p=myPerm(),b=document.body;b.classList.toggle('noexp',!!p&&!p.exp);b.classList.toggle('nomoney',!!p&&!p.money);b.classList.toggle('nocar',!!p&&!p.car);
-  ['#bFuel','#bExp','#bLit','#bPump','#bCat'].forEach(i=>{const t=$(i)&&$(i).closest('.two');if(t)t.hidden=!!p&&!p.exp})}
+  ['#bFuel','#bExp','#bLit','#bPump','#bCat'].forEach(i=>{const t=$(i)&&$(i).closest('.grp');if(t)t.hidden=!!p&&!p.exp})}
 function listenPerms(){if(unsubPerm)unsubPerm();unsubPerm=FB.listenPerms(v=>{perms={all:v.all||{},by:v.by||{}};applyPerms();renderPerms();renderToday()},()=>{})}
 function renderPerms(){if(!$('#pmWho'))return;const w=$('#pmWho');w.innerHTML='<option value="">All drivers</option>'+drivers.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');if(pmWho&&!drivers.includes(pmWho))pmWho='';w.value=pmWho;
   const ov=pmWho&&(perms.by||{})[pmWho],p=pmWho?permOf(pmWho):{...PDEF,...(perms.all||{})};
