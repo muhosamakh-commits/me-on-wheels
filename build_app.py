@@ -33,8 +33,9 @@ login_css = """
 .login p{text-align:center;color:#bbb;margin:0;font-size:14px}
 .login label{color:#ccc}
 .login input{background:#161616;color:#fff;border-color:#333}
-body[data-role=driver] [data-rmdrv],body[data-role=driver] [data-rmveh],body[data-role=driver] [data-edveh],body[data-role=driver] #fDrv,body[data-role=driver] #fVehAdd,body[data-role=driver] #sDel,body[data-role=driver] details.more{display:none!important}
+body[data-role=driver] [data-rmdrv],body[data-role=driver] [data-rmveh],body[data-role=driver] [data-edveh],body[data-role=driver] #fDrv,body[data-role=driver] #fVehAdd,body[data-role=driver] #sDel,body[data-role=driver] details.more,body[data-role=driver] #wDue,body[data-role=driver] .tgt,body[data-role=driver] .own{display:none!important}
 body:not([data-role=owner]) #loginSec{display:none!important}
+body[data-role=driver] #drivers>:not(.acct){display:none!important}
 .login .err{color:#ff6db4;text-align:center;font-size:14px;min-height:20px}
 """
 R('<style>\n.top{', '<style>' + login_css + '.top{')
@@ -61,7 +62,7 @@ R('<header class="top">', login_html + '<header class="top">')
 # account card in Drivers tab
 R('''  <div id="drvList" style="display:grid;gap:8px"></div>''',
   '''  <div id="drvList" style="display:grid;gap:8px"></div>
-  <div class="card" style="display:grid;gap:10px;margin-top:10px"><h2 style="font-size:18px">Account</h2><p class="sub" style="margin:0" id="who">Not signed in</p><button id="logout">Sign out</button></div>
+  <div class="card acct" style="display:grid;gap:10px;margin-top:10px"><h2 style="font-size:18px">Account</h2><p class="sub" style="margin:0" id="who">Not signed in</p><button id="logout">Sign out</button></div>
   <div class="card" id="loginSec" style="display:grid;gap:10px"><h2 style="font-size:18px">Driver logins</h2>
     <p class="sub" style="margin:0">Give each driver an email and password for the app. They only see and add their own rides and expenses.</p>
     <form id="fLog" style="display:grid;gap:8px" autocomplete="off">
@@ -86,6 +87,9 @@ R("""  unsub=db.collection('days').where('date','>=',month+'-01').where('date','
 R("""  unsubDay=db.doc('days/'+day).onSnapshot(s=>{dayDoc=s.exists?s.data():null;renderToday()},()=>{});""",
   """  unsubDay=FB.listenDay(day,d=>{dayDoc=d;renderToday()},()=>{});""")
 R("""  await run(()=>db.doc('meta/vehicles').set({list}));""", """  FB.saveVehicles(list);""")
+R("""await run(()=>db.doc('meta/targets').set({t}))}""", """FB.saveTargets(t)}""")
+s = re.sub(r"function listenTargets\(\)\{db\.doc\('meta/targets'\)[^\n]*", lambda m: "let unsubTgt=null;function listenTargets(){if(unsubTgt)unsubTgt();unsubTgt=FB.listenTargets(t=>{targets=t;tgtReady=true;renderDrivers();renderToday();render()},()=>{})}", s, count=1)
+assert 'unsubTgt=FB.listenTargets' in s
 s = re.sub(r"function listenVehicles\(\)\{db\.doc\('meta/vehicles'\)[^\n]*", lambda m: "let unsubVeh=null;function listenVehicles(){if(unsubVeh)unsubVeh();unsubVeh=FB.listenVehicles(l=>{vehicles=l;vehReady=true;renderDrivers()},()=>{})}", s, count=1)
 assert 'unsubVeh=FB.listenVehicles' in s
 R("""function listenDrivers(){db.doc('meta/drivers').onSnapshot(s=>{const v=s.exists?s.data():null;drivers=(v&&Array.isArray(v.list))?v.list.slice():[];if(!s.metadata.fromCache)drvReady=true;renderDrivers()},()=>{})}""",
@@ -128,7 +132,7 @@ s = s.replace("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspd
 # ---- start-up: sign-in gate
 R("""(async()=>{const C=window.claude;
   try{db=C&&C.use?await C.use('db'):null}catch(e){db=null}
-  if(db){live=true;listenDrivers();listenVehicles()}else{drivers=local.drivers||[];vehicles=local.vehicles||[];renderDrivers();setStatus('This phone only')}
+  if(db){live=true;listenDrivers();listenVehicles();listenTargets()}else{drivers=local.drivers||[];vehicles=local.vehicles||[];targets=local.targets||{};renderDrivers();setStatus('This phone only')}
   ready=true;listenMonth();listenDay();
   try{dl=C&&C.use?await C.use('downloads'):null}catch(e){dl=null}
   $('#xl').hidden=!dl;$('#mPdf').hidden=!dl;$('#pdfNote').hidden=!dl;if(!dl)$('.acts').style.gridTemplateColumns='1fr';
@@ -145,14 +149,14 @@ R("""(async()=>{const C=window.claude;
   $('#logout').onclick=async()=>{const b=$('#logout');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to sign out';return}b.dataset.armed='';b.textContent='Sign out';await FB.logout()};
   $('#rbOut').onclick=()=>FB.logout();
   let started=false;
-  const stop=()=>{ready=false;if(!started)return;[unsub,unsubDay,unsubDrv,unsubVeh,unsubLog].forEach(f=>{if(f)f()});unsub=unsubDay=unsubDrv=unsubVeh=unsubLog=null;days={};dayDoc=null;render();renderToday();started=false};
+  const stop=()=>{ready=false;if(!started)return;[unsub,unsubDay,unsubDrv,unsubVeh,unsubLog,unsubTgt].forEach(f=>{if(f)f()});unsub=unsubDay=unsubDrv=unsubVeh=unsubLog=unsubTgt=null;days={};dayDoc=null;render();renderToday();started=false};
   const RB={unclaimed:['Set up owner','No owner is set up yet. Are you the owner of this taxi business? The owner sees every driver, car and report.'],none:['No access yet','This account is not linked to a driver. Ask the owner to give you a login in the Team tab, then tap Check again.'],offline:['No internet','Connect to the internet once to finish signing in.']};
   function apply(u){window.ME=u;const ok=!!u&&(u.role==='owner'||u.role==='driver');
-    document.body.dataset.role=ok?u.role:'';$('#login').hidden=ok;$('#fLogin').hidden=!!u;$('#roleBox').hidden=!u||ok;
+    document.body.dataset.role=ok?u.role:'';$('[data-tab=drivers]').lastChild.textContent=ok&&u.role==='driver'?'Account':'Team';$('#login').hidden=ok;$('#fLogin').hidden=!!u;$('#roleBox').hidden=!u||ok;
     if(u&&!ok){$('#rbTitle').textContent=RB[u.role][0];$('#rbText').textContent=RB[u.role][1];$('#rbClaim').hidden=u.role!=='unclaimed'}
     $('#who').textContent=u?'Signed in as '+u.email+(ok?' · '+(u.role==='owner'?'Owner':'Driver: '+u.name):''):'Not signed in';
     stop();
-    if(ok){LS.set('taxi-email',u.email);if(u.role==='driver'){drivers=[u.name];shift.driver=u.name;LS.set('taxi-shift',shift);LS.set('taxi-drv',u.name)}setStatus('Connecting…');ready=true;listenDrivers();listenVehicles();listenMonth();listenDay();if(u.role==='owner')listenLogins();started=true}
+    if(ok){LS.set('taxi-email',u.email);if(u.role==='driver'){drivers=[u.name];shift.driver=u.name;LS.set('taxi-shift',shift);LS.set('taxi-drv',u.name)}setStatus('Connecting…');ready=true;listenDrivers();listenVehicles();listenTargets();listenMonth();listenDay();if(u.role==='owner')listenLogins();started=true}
     else if(!u)$('#lEmail').value=LS.get('taxi-email','')}
   $('#rbClaim').onclick=async()=>{const b=$('#rbClaim');if(b.disabled)return;b.disabled=true;b.textContent='Setting up…';let err=null;try{await FB.claimOwner()}catch(e){err=e}
     let u=null;try{u=await FB.recheck()}catch(e){}b.disabled=false;b.textContent="Yes, I'm the owner";

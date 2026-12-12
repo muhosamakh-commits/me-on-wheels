@@ -38,8 +38,9 @@ label{display:grid;gap:5px;font-size:14px;font-weight:600;color:var(--mut)}
 .login p{text-align:center;color:#bbb;margin:0;font-size:14px}
 .login label{color:#ccc}
 .login input{background:#161616;color:#fff;border-color:#333}
-body[data-role=driver] [data-rmdrv],body[data-role=driver] [data-rmveh],body[data-role=driver] [data-edveh],body[data-role=driver] #fDrv,body[data-role=driver] #fVehAdd,body[data-role=driver] #sDel,body[data-role=driver] details.more{display:none!important}
+body[data-role=driver] [data-rmdrv],body[data-role=driver] [data-rmveh],body[data-role=driver] [data-edveh],body[data-role=driver] #fDrv,body[data-role=driver] #fVehAdd,body[data-role=driver] #sDel,body[data-role=driver] details.more,body[data-role=driver] #wDue,body[data-role=driver] .tgt,body[data-role=driver] .own{display:none!important}
 body:not([data-role=owner]) #loginSec{display:none!important}
+body[data-role=driver] #drivers>:not(.acct){display:none!important}
 .login .err{color:#ff6db4;text-align:center;font-size:14px;min-height:20px}
 .top{background:#0a0a0a;color:#fff;border-bottom:4px solid var(--em)}.top h1{color:var(--em)}
 .top .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:14px}
@@ -239,10 +240,10 @@ details.day .list{margin:0;padding:0 10px 10px}
 
 <section id="drivers" class="wrap page" hidden>
   <h2>Drivers</h2>
-  <p class="sub">Add your drivers and vehicles. Pick them once per shift on the Today screen.</p>
+  <p class="sub own">Add your drivers and vehicles. Pick them once per shift on the Today screen.<span class="tgt"> Set each driver's daily saving target: below it the day shows 🙂, at or above it 🥰, a loss shows 😭. Drivers only see the face, not the amount.</span></p>
   <form id="fDrv" style="display:grid;grid-template-columns:1fr auto;gap:8px" autocomplete="off"><input id="drvName" placeholder="Driver name" maxlength="40" aria-label="Driver name"><button class="go" type="submit">Add</button></form>
   <div id="drvList" style="display:grid;gap:8px"></div>
-  <div class="card" style="display:grid;gap:10px;margin-top:10px"><h2 style="font-size:18px">Account</h2><p class="sub" style="margin:0" id="who">Not signed in</p><button id="logout">Sign out</button></div>
+  <div class="card acct" style="display:grid;gap:10px;margin-top:10px"><h2 style="font-size:18px">Account</h2><p class="sub" style="margin:0" id="who">Not signed in</p><button id="logout">Sign out</button></div>
   <div class="card" id="loginSec" style="display:grid;gap:10px"><h2 style="font-size:18px">Driver logins</h2>
     <p class="sub" style="margin:0">Give each driver an email and password for the app. They only see and add their own rides and expenses.</p>
     <form id="fLog" style="display:grid;gap:8px" autocomplete="off">
@@ -253,11 +254,11 @@ details.day .list{margin:0;padding:0 10px 10px}
     </form>
     <div id="lgList" style="display:grid;gap:8px"></div></div>
   <h2 style="margin-top:12px">Vehicles</h2>
-  <p class="sub">Registration number must be unique, like ABC-123.</p>
+  <p class="sub own">Registration number must be unique, like ABC-123.</p>
   <form id="fVehAdd" style="display:grid;gap:8px" autocomplete="off">
     <div class="two"><input id="vReg" placeholder="Reg. no. ABC-123" maxlength="15" aria-label="Registration number" style="text-transform:uppercase"><select id="vType" aria-label="Type"><option>Car</option><option>Bike</option><option>Rickshaw</option></select></div>
     <input id="vName" placeholder="Name, e.g. White Alto" maxlength="30" aria-label="Vehicle name">
-    <div class="two"><label><span>Odometer now (km) <span class="req">✱</span></span><input id="vOdo" inputmode="numeric" placeholder="45200"></label><label>Last oil change at (km)<input id="vOil" inputmode="numeric" placeholder="Same as now"></label></div>
+    <div class="two"><label><span>Odometer now (km) <span class="req">✱</span></span><input id="vOdo" inputmode="numeric" placeholder="45200"></label><label><span>Last oil change at (km) <span class="req">✱</span></span><input id="vOil" inputmode="numeric" placeholder="e.g. 44000"></label></div>
     <div class="two"><label>Oil change every (km)<input id="vEvery" inputmode="numeric" placeholder="5000"></label><span></span></div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:8px"><button class="go" type="submit" id="vGo">Add vehicle</button><button type="button" id="vCancel" hidden>Cancel</button></div>
   </form>
@@ -285,8 +286,8 @@ details.day .list{margin:0;padding:0 10px 10px}
 .pick{display:grid;gap:6px}.pick button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:start;background:var(--card);border:1.5px solid var(--ln);font-weight:600}
 .pick button[aria-pressed=true]{background:var(--emk);border-color:var(--ink)}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.oil{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;font-weight:600}
-.oil.amber{background:#ffe9a8;color:#5a4300}.oil.red{background:var(--pk);color:#fff}.oil.ok{background:var(--emk);color:var(--ink)}
+.oil{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;border-radius:10px;padding:4px 10px;margin-bottom:8px;font-size:13px;font-weight:600;line-height:1.3;border:1.5px solid transparent}
+.oil.amber{background:#ffe9a8;color:#5a4300}.oil.red{background:var(--pk);color:#fff}.oil.ok{background:var(--emk);color:var(--ink);border-color:var(--em)}
 .oilbar{height:8px;border-radius:4px;background:var(--ln);overflow:hidden;margin-top:4px}.oilbar i{display:block;height:100%;background:var(--em)}
 .oilbar i.amber{background:#e0a800}.oilbar i.red{background:var(--pk)}
 .req{color:var(--pkt)}
@@ -401,7 +402,8 @@ function placesFor(c){const m=LS.get('taxi-places',{});return[...new Set([...(m[
 function rememberPlace(c,p){if(!p)return;const m=LS.get('taxi-places',{});m[c]=[p,...(m[c]||[]).filter(x=>x!==p)].slice(0,30);LS.set('taxi-places',m)}
 const COC={"PSO": ["#00843d", "#ffd200", "#00843d"], "Shell": ["#ffd500", "#dd1d21", "#ffd500"], "Total": ["#ffffff", "#e2231a", "#e2231a"], "Attock": ["#e31e24", "#ffe600", "#e31e24"], "Hascol": ["#e2231a", "#ffffff", "#ffd200"], "Aramco": ["#00a3e0", "#ffffff", "#00a3e0"], "Byco": ["#c6f400", "#4a4a4a", "#c6f400"], "Admore": ["#00954c", "#ffd200", "#00954c"], "GO": ["#f58220", "#ffffff", "#f58220"]};
 const coStyle=c=>{const v=COC[c];return v?` style="background:${v[0]};color:${v[1]};box-shadow:inset 0 0 0 2px ${v[2]}"`:''};
-const MOOD_TOP=2000;const mood=v=>v<0?{c:'mood-red',e:'😭',t:'Loss'}:v<=MOOD_TOP?{c:'mood-mid',e:'🙂',t:'Okay'}:{c:'mood-top',e:'🥰',t:'Great'};
+const MOOD_TOP=2000;let targets={},tgtReady=false;const tgtD=n=>num(targets[n])||MOOD_TOP;const tgtOf=L=>{const ds=[...new Set(L.map(x=>x.driver).filter(Boolean))];return ds.length?ds.reduce((a,n)=>a+tgtD(n),0):MOOD_TOP};
+const mood=(v,tg)=>{tg=tg||MOOD_TOP;return v<0?{c:'mood-red',e:'😭',t:'Loss'}:v<tg?{c:'mood-mid',e:'🙂',t:'Okay'}:{c:'mood-top',e:'🥰',t:'Great'}};
 const route=x=>(x.from||x.to)?(x.from||'?')+' → '+(x.to||'?'):'';
 const entries=d=>Object.values((d&&d.e)||{}).filter(x=>x&&TYPES[x.type]);
 const ridesOn=(date,skip)=>{const src=date===day?dayDoc:days[date];return entries(src).filter(x=>x.type==='ride'&&x.id!==skip)};
@@ -438,6 +440,9 @@ async function saveVehicles(list){
   FB.saveVehicles(list);
 }
 let unsubVeh=null;function listenVehicles(){if(unsubVeh)unsubVeh();unsubVeh=FB.listenVehicles(l=>{vehicles=l;vehReady=true;renderDrivers()},()=>{})}
+const mTg=ds=>ds.reduce((a,k)=>a+tgtOf(entriesR(days[k])),0)/ds.length;
+async function saveTargets(t){if(!live){local.targets=t;LS.set('taxi-ledger',local);targets=t;renderDrivers();renderToday();render();return}if(!tgtReady){toast('Still loading, try again');return}FB.saveTargets(t)}
+let unsubTgt=null;function listenTargets(){if(unsubTgt)unsubTgt();unsubTgt=FB.listenTargets(t=>{targets=t;tgtReady=true;renderDrivers();renderToday();render()},()=>{})}
 let unsubDrv=null;function listenDrivers(){if(unsubDrv)unsubDrv();unsubDrv=FB.listenDrivers(l=>{drivers=window.ME&&ME.role==='driver'?[ME.name]:l;drvReady=true;renderDrivers();renderLogins()},()=>{})}
 
 // ---------- Today
@@ -446,8 +451,8 @@ function itemHTML(x,date,n){const ic=x.type==='ride'&&n?'#'+n:{ride:'Ride',fuel:
   const sub=[x.time,x.driver,x.type==='ride'&&x.km?fmt(x.km)+' km':'',x.lit?num(x.lit).toFixed(1)+' L · Rs '+(x.rate||(x.amt/x.lit).toFixed(1))+'/L':'',x.work||'',x.odo?'at '+fmt(x.odo)+' km':'',x.type!=='ride'||route(x)?x.note||'':''].filter(Boolean).join(' · ');
   const chip=(x.type==='ride'&&x.src?`<span class="chip ${x.src==='inDrive'?'in':''}">${esc(x.src)}</span>`:'')+(x.co?`<span class="cobadge"${coStyle(x.co)}>${esc(x.co)}</span>`:'')+(x.veh?`<span class="vplate">${esc(x.veh)}</span>`:'');
   return `<button class="item" data-open="${esc(x.id)}" data-date="${date}"><span class="ic ${x.type}">${ic}</span><span class="tx"><b>${esc(title)}</b><small>${chip?chip.replace('margin-left','x')+' ':''}${esc(sub||(chip?'':'No time'))}</small></span><span class="am ${x.type==='fuel'||x.type==='exp'?'neg':''}">${x.type==='fuel'||x.type==='exp'?'−':''}${rs(x.amt)}</span></button>`}
-function renderOil(){const al=vehicles.map(v=>({v,o:oilStat(v)})).filter(a=>a.o&&a.o.lv!=='ok');
-  $('#oilAlerts').innerHTML=al.map(a=>`<div class="oil ${a.o.lv}"><span class="vplate">${esc(a.v.reg)}</span><span>${esc(oilText(a.o))}</span></div>`).join('')}
+function renderOil(){const al=vehicles.map(v=>({v,o:oilStat(v)})).filter(a=>a.o);
+  $('#oilAlerts').innerHTML=al.map(a=>`<div class="oil ${a.o.lv}"><span class="vplate">${esc(a.v.reg)}</span><span>${esc(a.o.lv==='ok'?'Oil change in '+fmt(a.o.left)+' km ('+fmt(a.o.since)+' / '+fmt(a.o.every)+' km used)':oilText(a.o))}</span></div>`).join('')}
 function renderShift(){renderOil();const d=shift.driver,v=shift.veh;
   const vo=vObj(v),os=oilStat(vo);
   $('#shift').innerHTML=d||v?`<span><small>Driving now${shift.since?' · since '+esc(shift.since):''}</small><b>${esc(d||'No driver')}</b>${v?` <span class="plate">${esc(v)}</span>`:''}${v?`<small>${esc([vName(v),shift.odoStart?'started at '+fmt(shift.odoStart)+' km':'',os?oilText(os):''].filter(Boolean).join(' · '))}</small>`:''}</span><span class="sw">Switch ⇄</span>`:`<span><small>Driving now</small><b>Who's driving?</b><small>Pick driver and vehicle once per shift</small></span><span class="sw">Choose ›</span>`}
@@ -486,7 +491,7 @@ $('#shEnd').onclick=async()=>{if(shift.veh&&shift.odo&&$('#wEndOdo').hidden){shE
   try{if(end!=null)await closeOdo(end);const km=end!=null?end-shift.odoStart:0;shift={driver:'',veh:''};LS.set('taxi-shift',shift);renderShift();$('#shOv').hidden=true;toast('Shift ended'+(km>0?' · '+fmt(km)+' km driven':''))}catch(err){toast(errMsg(err))}};
 function renderDayHead(){const d=pD(day),t=today();$$('#dq button').forEach(b=>b.setAttribute('aria-pressed',addD(t,+b.dataset.jump)===day));$('#dName').textContent=day===t?'Today':day===addD(t,-1)?'Yesterday':DN[d.getDay()]+', '+dLabel(day);$('#dSub').textContent=(day===t||day===addD(t,-1)?DN[d.getDay()]+', '+dLabel(day)+' · ':'')+'tap to change';$('#dayIn').value=day}
 function renderToday(){const L=entries(dayDoc).sort(byTime),t=totals(L);$('#rCount').textContent=t.n?t.n+' ride'+(t.n===1?'':'s')+' so far':'No rides yet';
-  $('#tSum').innerHTML=`<div><b>${rs(t.ride)}</b><span>${t.n} ride${t.n===1?'':'s'}</span></div><div><b>${rs(t.cost)}</b><span>Expenses${t.exp?' (fuel '+rs(t.fuel)+')':''}</span></div><div class="hand ${L.length?mood(t.save).c:''}">${L.length?`<span class="emo" aria-hidden="true">${mood(t.save).e}</span>`:''}<b>${rs(t.save)}</b><span>Saving (rides − expenses)${L.length?' · '+mood(t.save).t+(day===today()?' day so far':' day'):''}</span></div>`;
+  $('#tSum').innerHTML=`<div><b>${rs(t.ride)}</b><span>${t.n} ride${t.n===1?'':'s'}</span></div><div><b>${rs(t.cost)}</b><span>Expenses${t.exp?' (fuel '+rs(t.fuel)+')':''}</span></div><div class="hand ${L.length?mood(t.save,tgtOf(L)).c:''}">${L.length?`<span class="emo" aria-hidden="true">${mood(t.save,tgtOf(L)).e}</span>`:''}<b>${rs(t.save)}</b><span>Saving (rides − expenses)${L.length?' · '+mood(t.save,tgtOf(L)).t+(day===today()?' day so far':' day'):''}</span></div>`;
   const O=odos(dayDoc).sort(byTime);const oh=O.length?'<h3>Shifts</h3>'+O.map(o=>`<div class="item" style="grid-template-columns:auto minmax(0,1fr) auto"><span class="ic" style="background:#0a0a0a;color:var(--em);font-size:11px">KM</span><span class="tx"><b>${esc(o.driver||'No driver')} <span class="vplate">${esc(o.veh)}</span></b><small>${esc(o.time||'')} · ${fmt(o.start)} → ${o.end!=null?fmt(o.end):'driving…'}</small></span><span class="am">${o.end!=null?fmt(shiftKm(o))+' km':''}</span></div>`).join(''):'';
   $('#tList').innerHTML=oh+(L.length?'<h3>Entries</h3>'+(()=>{let n=0;return L.map(x=>itemHTML(x,day,x.type==='ride'?++n:0))})().join(''):(oh?'':'<div class="empty">Nothing added for this day.<br>Tap <b>+ Ride</b> or <b>+ Expense</b> above.</div>'))}
 $$('#dq button').forEach(b=>b.onclick=()=>{day=addD(today(),+b.dataset.jump);listenDay()});
@@ -596,7 +601,7 @@ $('#mSave').onclick=async()=>{if(!ready||!many.length)return;const driver=$('#mD
 function render(){
   const ds=Object.keys(days).filter(k=>entriesR(days[k]).length).sort();
   const all=ds.flatMap(k=>entriesR(days[k]));const T=totals(all);
-  $('#kp').innerHTML=`<div class="r"><b>${rs(T.ride)}</b><span>Ride charges · ${T.n} rides</span></div><div class="f"><b>${rs(T.cost)}</b><span>Expenses${T.ride?' · '+Math.round(T.cost/T.ride*100)+'% of charges':''}</span></div><div class="h ${ds.length?mood(T.save/ds.length).c:''}">${ds.length?`<span class="emo" aria-hidden="true">${mood(T.save/ds.length).e}</span>`:''}<b>${rs(T.save)}</b><span>Saving (rides − expenses) · ${ds.length} working day${ds.length===1?'':'s'}${ds.length?' · avg '+rs(T.save/ds.length)+'/day':''}</span></div>`;
+  $('#kp').innerHTML=`<div class="r"><b>${rs(T.ride)}</b><span>Ride charges · ${T.n} rides</span></div><div class="f"><b>${rs(T.cost)}</b><span>Expenses${T.ride?' · '+Math.round(T.cost/T.ride*100)+'% of charges':''}</span></div><div class="h ${ds.length?mood(T.save/ds.length,mTg(ds)).c:''}">${ds.length?`<span class="emo" aria-hidden="true">${mood(T.save/ds.length,mTg(ds)).e}</span>`:''}<b>${rs(T.save)}</b><span>Saving (rides − expenses) · ${ds.length} working day${ds.length===1?'':'s'}${ds.length?' · avg '+rs(T.save/ds.length)+'/day':''}</span></div>`;
   const ec={};all.filter(x=>x.type==='fuel'||x.type==='exp').forEach(x=>{const c=x.type==='fuel'?'Fuel':(x.cat||'Other');ec[c]=(ec[c]||0)+num(x.amt)});
   $('#ecat').innerHTML=T.cost?Object.keys(ec).sort((a,b)=>ec[b]-ec[a]).map(c=>`<div class="bar" style="grid-template-columns:96px minmax(0,1fr) 84px"><span>${esc(c)}</span><span class="t"><i class="f" style="height:10px;width:${ec[c]/T.cost*100}%"></i></span><em>${rs(ec[c])}</em></div>`).join(''):'<div class="empty">No expenses this month</div>';
   const rd=all.filter(x=>x.type==='ride'),sg={Local:{n:0,a:0},inDrive:{n:0,a:0}};rd.forEach(x=>{const s=x.src==='inDrive'?'inDrive':x.src==='Local'?'Local':'Not set';(sg[s]=sg[s]||{n:0,a:0});sg[s].n++;sg[s].a+=num(x.amt)});
@@ -626,7 +631,7 @@ function render(){
   const g={};all.forEach(x=>{const n=x.driver||'Not set';(g[n]=g[n]||[]).push(x)});const names=Object.keys(g).sort();
   $('#drvSec').hidden=!(names.length>1||(names.length===1&&names[0]!=='Not set'));
   $('#bydrv').innerHTML=`<thead><tr><th>Driver</th><th>Rides</th><th>Charges</th><th>Expenses</th><th>Saving</th><th>Km</th><th>Km / L</th><th>Vehicles</th></tr></thead><tbody>${names.map(n=>{const t=totals(g[n]),vs=[...new Set(g[n].map(x=>x.veh).filter(Boolean))].join(', '),km=kmFor(g[n],o=>(o.driver||'Not set')===n),li=litOf(g[n]);return `<tr><td>${esc(n)}</td><td>${t.n}</td><td>${rs(t.ride)}</td><td>${rs(t.cost)}</td><td>${rs(t.save)}</td><td>${km?fmt(km):'–'}</td><td>${kpl(km,li)}</td><td style="text-align:start">${esc(vs||'–')}</td></tr>`}).join('')}</tbody>`;
-  $('#days').innerHTML=ds.slice().reverse().map(k=>{const L=entriesR(days[k]).sort(byTime),t=totals(L);const dkm=odosR(days[k]).reduce((a,o)=>a+shiftKm(o),0);return `<details class="day"><summary><span>${dLabel(k)} <small>${t.n} rides${dkm?' · '+fmt(dkm)+' km':''}</small></span><span>${rs(t.save)} <small>saved</small> ${mood(t.save).e}</span></summary><div class="list">${(()=>{let n=0;return L.map(x=>itemHTML(x,k,x.type==='ride'?++n:0))})().join('')}</div></details>`}).join('')||'<div class="empty">No entries this month</div>';
+  $('#days').innerHTML=ds.slice().reverse().map(k=>{const L=entriesR(days[k]).sort(byTime),t=totals(L);const dkm=odosR(days[k]).reduce((a,o)=>a+shiftKm(o),0);return `<details class="day"><summary><span>${dLabel(k)} <small>${t.n} rides${dkm?' · '+fmt(dkm)+' km':''}</small></span><span>${rs(t.save)} <small>saved</small> ${mood(t.save,tgtOf(L)).e}</span></summary><div class="list">${(()=>{let n=0;return L.map(x=>itemHTML(x,k,x.type==='ride'?++n:0))})().join('')}</div></details>`}).join('')||'<div class="empty">No entries this month</div>';
   const st=new Set();rd.forEach(x=>{if(x.from)st.add(x.from);if(x.to)st.add(x.to)});LS.get('taxi-stops',[]).forEach(s=>st.add(s));const arr=[...st].sort().slice(0,300);LS.set('taxi-stops',arr);
   $('#stops').innerHTML=arr.map(s=>`<option value="${esc(s)}">`).join('');
   if(window.__sh)updShare();
@@ -739,6 +744,8 @@ $('#fVehAdd').onsubmit=async e=>{e.preventDefault();const reg=$('#vReg').value.t
   if(vEdit<0&&vehicles.some(v=>v.reg===reg))return toast(reg+' is already added');
   const odo=num($('#vOdo').value);if(!(odo>0)){$('#vOdo').focus();return toast('Enter the current odometer reading')}
   const oil=num($('#vOil').value),ev=num($('#vEvery').value);
+  if(!(oil>0)){$('#vOil').focus();return toast('Enter the km at the last oil change')}
+  if(oil>odo){$('#vOil').focus();return toast('Last oil change can\'t be more than the odometer now')}
   const old=vEdit>=0?vehicles[vEdit]:{};const v={...old,reg,name:$('#vName').value.trim(),type:$('#vType').value,odo:old.odo||odo,last:Math.max(odo,old.last||0),oilAt:oil>0?oil:(old.oilAt!=null?old.oilAt:odo),oilEvery:ev>0?ev:(old.oilEvery||($('#vType').value==='Bike'?3000:5000))};
   if(vEdit>=0&&odo<(old.last||0))v.last=odo;
   const l=vehicles.slice();if(vEdit>=0)l[vEdit]=v;else l.push(v);
@@ -748,9 +755,11 @@ $('#vehList').onclick=async e=>{const ed=e.target.closest('[data-edveh]');if(ed)
 function renderDrivers(){const opts='<option value="">Select driver…</option>'+drivers.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');const pref=LS.get('taxi-drv','');
   ['#sDrv','#bDrv','#mDrv'].forEach(s=>{const el=$(s),v=el.value;el.innerHTML=opts;el.value=drivers.length===1?drivers[0]:drivers.includes(v)?v:(drivers.includes(pref)?pref:'')});
   renderVehicles();
-  $('#drvList').innerHTML=drivers.length?drivers.map((n,i)=>`<div class="item" style="grid-template-columns:auto minmax(0,1fr) auto"><span class="dn lg">${i+1}</span><b>${esc(n)}</b><button data-rmdrv="${i}" style="min-height:40px">Remove</button></div>`).join(''):'<div class="empty">No drivers yet</div>'}
+  $('#drvList').innerHTML=drivers.length?drivers.map((n,i)=>`<div class="item" style="grid-template-columns:auto minmax(0,1fr) auto"><span class="dn lg">${i+1}</span><span class="tx" style="gap:6px"><b>${esc(n)}</b><label class="tgt" style="display:flex;align-items:center;gap:8px;font-size:13px">Daily target Rs<input data-tgt="${esc(n)}" inputmode="numeric" value="${targets[n]?esc(targets[n]):''}" placeholder="${MOOD_TOP}" aria-label="Daily saving target for ${esc(n)}" style="min-height:38px;padding:4px 10px;width:110px"></label></span><button data-rmdrv="${i}" style="min-height:40px">Remove</button></div>`).join(''):'<div class="empty">No drivers yet</div>'}
 $('#fDrv').onsubmit=async e=>{e.preventDefault();const n=$('#drvName').value.trim();if(!n)return;if(drivers.includes(n))return toast('Already added');try{await saveDrivers([...drivers,n]);$('#drvName').value='';toast('Added '+n)}catch(err){toast(errMsg(err))}};
 $('#drvList').onclick=async e=>{const b=e.target.closest('[data-rmdrv]');if(!b)return;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Sure?';return}const l=drivers.slice();l.splice(+b.dataset.rmdrv,1);try{await saveDrivers(l)}catch(err){toast(errMsg(err))}};
+
+$('#drvList').addEventListener('change',async e=>{const i=e.target.closest('[data-tgt]');if(!i)return;const t={...targets},v=num(i.value);if(v>0)t[i.dataset.tgt]=v;else delete t[i.dataset.tgt];try{await saveTargets(t);toast('Target for '+i.dataset.tgt+': '+(v>0?rs(v):rs(MOOD_TOP)+' (default)'))}catch(err){toast(errMsg(err))}});
 
 
 let logins=[],unsubLog=null;
@@ -782,14 +791,14 @@ window.onAndroidBack=()=>{if(!$('#ov').hidden){closeSheet();return '1'}if($('#to
   $('#logout').onclick=async()=>{const b=$('#logout');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to sign out';return}b.dataset.armed='';b.textContent='Sign out';await FB.logout()};
   $('#rbOut').onclick=()=>FB.logout();
   let started=false;
-  const stop=()=>{ready=false;if(!started)return;[unsub,unsubDay,unsubDrv,unsubVeh,unsubLog].forEach(f=>{if(f)f()});unsub=unsubDay=unsubDrv=unsubVeh=unsubLog=null;days={};dayDoc=null;render();renderToday();started=false};
+  const stop=()=>{ready=false;if(!started)return;[unsub,unsubDay,unsubDrv,unsubVeh,unsubLog,unsubTgt].forEach(f=>{if(f)f()});unsub=unsubDay=unsubDrv=unsubVeh=unsubLog=unsubTgt=null;days={};dayDoc=null;render();renderToday();started=false};
   const RB={unclaimed:['Set up owner','No owner is set up yet. Are you the owner of this taxi business? The owner sees every driver, car and report.'],none:['No access yet','This account is not linked to a driver. Ask the owner to give you a login in the Team tab, then tap Check again.'],offline:['No internet','Connect to the internet once to finish signing in.']};
   function apply(u){window.ME=u;const ok=!!u&&(u.role==='owner'||u.role==='driver');
-    document.body.dataset.role=ok?u.role:'';$('#login').hidden=ok;$('#fLogin').hidden=!!u;$('#roleBox').hidden=!u||ok;
+    document.body.dataset.role=ok?u.role:'';$('[data-tab=drivers]').lastChild.textContent=ok&&u.role==='driver'?'Account':'Team';$('#login').hidden=ok;$('#fLogin').hidden=!!u;$('#roleBox').hidden=!u||ok;
     if(u&&!ok){$('#rbTitle').textContent=RB[u.role][0];$('#rbText').textContent=RB[u.role][1];$('#rbClaim').hidden=u.role!=='unclaimed'}
     $('#who').textContent=u?'Signed in as '+u.email+(ok?' · '+(u.role==='owner'?'Owner':'Driver: '+u.name):''):'Not signed in';
     stop();
-    if(ok){LS.set('taxi-email',u.email);if(u.role==='driver'){drivers=[u.name];shift.driver=u.name;LS.set('taxi-shift',shift);LS.set('taxi-drv',u.name)}setStatus('Connecting…');ready=true;listenDrivers();listenVehicles();listenMonth();listenDay();if(u.role==='owner')listenLogins();started=true}
+    if(ok){LS.set('taxi-email',u.email);if(u.role==='driver'){drivers=[u.name];shift.driver=u.name;LS.set('taxi-shift',shift);LS.set('taxi-drv',u.name)}setStatus('Connecting…');ready=true;listenDrivers();listenVehicles();listenTargets();listenMonth();listenDay();if(u.role==='owner')listenLogins();started=true}
     else if(!u)$('#lEmail').value=LS.get('taxi-email','')}
   $('#rbClaim').onclick=async()=>{const b=$('#rbClaim');if(b.disabled)return;b.disabled=true;b.textContent='Setting up…';let err=null;try{await FB.claimOwner()}catch(e){err=e}
     let u=null;try{u=await FB.recheck()}catch(e){}b.disabled=false;b.textContent="Yes, I'm the owner";

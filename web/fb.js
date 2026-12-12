@@ -125,6 +125,10 @@ window.FB = {
   listenVehicles(next, err) {
     return onSnapshot(doc(db, 'meta', 'vehicles'), d => { const v = d.exists() ? d.data() : null; next(v && Array.isArray(v.list) ? v.list.filter(x => x && x.reg) : []); }, err);
   },
+  listenTargets(next, err) {
+    return onSnapshot(doc(db, 'meta', 'targets'), d => { const v = d.exists() ? d.data() : null; next((v && v.t) || {}); }, err);
+  },
+  saveTargets(t) { setDoc(doc(db, 'meta', 'targets'), { t }).catch(fail); },
   saveVehicles(list) { setDoc(doc(db, 'meta', 'vehicles'), { list }).catch(fail); },
 
   // ---- driver logins (owner only)
