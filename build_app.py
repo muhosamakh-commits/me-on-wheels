@@ -33,14 +33,26 @@ login_css = """
 .login p{text-align:center;color:#bbb;margin:0;font-size:14px}
 .login label{color:#ccc}
 .login input{background:#161616;color:#fff;border-color:#333}
-body[data-role=driver] [data-rmdrv],body[data-role=driver] [data-rmveh],body[data-role=driver] [data-edveh],body[data-role=driver] #fDrv,body[data-role=driver] #fVehAdd,body[data-role=driver] #sDel,body[data-role=driver] details.more,body[data-role=driver] #wDue,body[data-role=driver] .tgt,body[data-role=driver] .own{display:none!important}
+body[data-role=driver] [data-rmdrv],body[data-role=driver] [data-rmveh],body[data-role=driver] [data-edveh],body[data-role=driver] #fDrv,body[data-role=driver] #fVehAdd,body[data-role=driver] #sDel,body[data-role=driver] details.more,body[data-role=driver] #wDue,body[data-role=driver] #wOdo,body[data-role=driver] .tgt,body[data-role=driver] .own{display:none!important}
 body:not([data-role=owner]) #loginSec{display:none!important}
 body[data-role=driver] #drivers>:not(.acct){display:none!important}
+.splash{position:fixed;inset:0;z-index:60;background:#0a0a0a;display:flex;align-items:center;justify-content:center;transition:opacity .35s}
+.splash.out{opacity:0;pointer-events:none}
+.sp-in{display:grid;justify-items:center;gap:10px;animation:spUp .6s ease-out both}
+.sp-logo svg{width:132px;height:132px;border-radius:30px;outline:3px solid #c6f432;outline-offset:4px}
+.splash h1{color:#c6f432;font-size:34px;margin-top:10px}
+.splash p{color:#a3a69c;margin:0;font-size:14px;letter-spacing:.5px}
+.splash .sp-t1{color:#fff;font-size:16px;font-weight:600;margin-top:-2px}
+.sp-bar{width:120px;height:4px;border-radius:2px;background:#222;overflow:hidden;margin-top:14px}
+.sp-bar i{display:block;width:40%;height:100%;background:#c6f432;border-radius:2px;animation:spBar 1s ease-in-out infinite}
+@keyframes spUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes spBar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 .login .err{color:#ff6db4;text-align:center;font-size:14px;min-height:20px}
 """
 R('<style>\n.top{', '<style>' + login_css + '.top{')
 logo_svg = re.search(r'<div class="brand">(<svg.*?</svg>)', s, re.S).group(1)
-login_html = f'''<div class="login" id="login" hidden><form id="fLogin" autocomplete="on">
+login_html = f'''<div class="splash" id="splash"><div class="sp-in"><div class="sp-logo">{logo_svg}</div><h1>Me on Wheels</h1><p class="sp-t1">Track your day</p><div class="sp-bar"><i></i></div></div></div>
+<div class="login" id="login" hidden><form id="fLogin" autocomplete="on">
   <div class="lg-logo">{logo_svg}</div>
   <h1>Me on Wheels</h1>
   <p>Sign in with the email and password your owner gave you.</p>
@@ -144,7 +156,7 @@ R("""(async()=>{const C=window.claude;
   """(()=>{const C=window.FB_CONFIG;
   $('#xl').hidden=!AB;$('#mPdf').hidden=!AB;$('#pdfNote').hidden=!AB;if(!AB)$('.acts').style.gridTemplateColumns='1fr';
   window.addEventListener('fberror',e=>{const c=e.detail&&e.detail.code||'';toast(c.includes('permission')?'Not allowed for your account':'Could not sync: '+c)});
-  if(!C||!window.FB){drivers=local.drivers||[];vehicles=local.vehicles||[];renderDrivers();setStatus('This phone only');ready=true;listenMonth();listenDay();return}
+  if(!C||!window.FB){setTimeout(()=>{const sp=$('#splash');if(sp)sp.remove()},1200);drivers=local.drivers||[];vehicles=local.vehicles||[];renderDrivers();setStatus('This phone only');ready=true;listenMonth();listenDay();return}
   FB.init(C);live=true;
   const errTxt=c=>/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)?'Wrong email or password':/network/.test(c)?'No internet. Connect and try again.':/too-many/.test(c)?'Too many tries. Wait a minute.':'Could not sign in ('+c+')';
   $('#fLogin').onsubmit=async e=>{e.preventDefault();$('#lErr').textContent='';$('#lGo').disabled=true;$('#lGo').textContent='Signing in…';
@@ -155,7 +167,8 @@ R("""(async()=>{const C=window.claude;
   let started=false;
   const stop=()=>{ready=false;if(!started)return;[unsub,unsubDay,unsubDrv,unsubVeh,unsubLog,unsubTgt].forEach(f=>{if(f)f()});unsub=unsubDay=unsubDrv=unsubVeh=unsubLog=unsubTgt=null;days={};dayDoc=null;render();renderToday();started=false};
   const RB={unclaimed:['Set up owner','No owner is set up yet. Are you the owner of this taxi business? The owner sees every driver, car and report.'],none:['No access yet','This account is not linked to a driver. Ask the owner to give you a login in the Team tab, then tap Check again.'],offline:['No internet','Connect to the internet once to finish signing in.']};
-  function apply(u){window.ME=u;const ok=!!u&&(u.role==='owner'||u.role==='driver');
+  const t0=Date.now();const hideSplash=()=>{const sp=$('#splash');if(!sp||sp.classList.contains('out'))return;setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),400)},Math.max(0,1200-(Date.now()-t0)))};setTimeout(hideSplash,8000);
+  function apply(u){window.ME=u;hideSplash();const ok=!!u&&(u.role==='owner'||u.role==='driver');
     document.body.dataset.role=ok?u.role:'';$('[data-tab=drivers]').lastChild.textContent=ok&&u.role==='driver'?'Account':'Team';$('#login').hidden=ok;$('#fLogin').hidden=!!u;$('#roleBox').hidden=!u||ok;
     if(u&&!ok){$('#rbTitle').textContent=RB[u.role][0];$('#rbText').textContent=RB[u.role][1];$('#rbClaim').hidden=u.role!=='unclaimed'}
     $('#who').textContent=u?'Signed in as '+u.email+(ok?' · '+(u.role==='owner'?'Owner':'Driver: '+u.name):''):'Not signed in';

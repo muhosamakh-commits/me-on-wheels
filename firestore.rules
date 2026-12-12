@@ -15,12 +15,6 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(myEmail())).data.role == 'driver';
     }
     function isMember() { return isOwner() || isDriver(); }
-    function carSame(a, b) { return a.reg == b.reg && a.get('name', '') == b.get('name', '') && a.get('type', '') == b.get('type', '') && a.get('oilEvery', 0) == b.get('oilEvery', 0); }
-    function sameCars(n, o) {
-      return (o.size() < 1 || carSame(n[0], o[0])) && (o.size() < 2 || carSame(n[1], o[1])) && (o.size() < 3 || carSame(n[2], o[2]))
-        && (o.size() < 4 || carSame(n[3], o[3])) && (o.size() < 5 || carSame(n[4], o[4])) && (o.size() < 6 || carSame(n[5], o[5]))
-        && (o.size() < 7 || carSame(n[6], o[6])) && (o.size() < 8 || carSame(n[7], o[7])) && o.size() <= 8;
-    }
 
     match /meta/owner {
       allow read: if signedIn();
@@ -30,12 +24,9 @@ service cloud.firestore {
       allow read: if isMember();
       allow write: if isOwner();
     }
-    // Drivers can only update odometer and oil readings: same cars, same order, no adding or removing.
     match /meta/vehicles {
       allow read: if isMember();
-      allow write: if isOwner() || (isDriver()
-        && request.resource.data.list.size() == resource.data.list.size()
-        && sameCars(request.resource.data.list, resource.data.list));
+      allow write: if isOwner();
     }
     match /meta/targets {
       allow read: if isMember();
