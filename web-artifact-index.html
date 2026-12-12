@@ -431,14 +431,15 @@ function renderOil(){const al=vehicles.map(v=>({v,o:oilStat(v)})).filter(a=>a.o)
 function autoShift(){const was=shift.driver+'|'+shift.veh;if(window.ME&&ME.role==='driver')shift.driver=ME.name;else if(drivers.length&&!drivers.includes(shift.driver))shift.driver=drivers.length===1?drivers[0]:'';if(vehicles.length&&!vehicles.some(v=>v.reg===shift.veh))shift.veh=carOf(shift.driver)||(vehicles.length===1?vehicles[0].reg:'');if(shift.driver+'|'+shift.veh!==was)LS.set('taxi-shift',shift)}
 function renderShift(){renderOil();autoShift();const d=shift.driver,v=shift.veh;
   const vo=vObj(v),os=oilStat(vo);
-  $('#shift').innerHTML=d||v?`<span><small><svg class="road" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 21M16 3l4 18M12 4v3M12 10.5v3M12 17v3"/></svg>Driving now</small><b>${esc(d||'No driver')}</b>${v?` <span class="plate">${esc(v)}</span>`:''}</span><span class="sw">Switch ⇄</span>`:`<span><small>Driving now</small><b>Who's driving?</b><small>Tap to pick the driver and car</small></span><span class="sw">Choose ›</span>`}
+  const all=!d&&drivers.length>1&&!(window.ME&&ME.role==='driver');
+  $('#shift').innerHTML=all?`<span><small><svg class="road" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 21M16 3l4 18M12 4v3M12 10.5v3M12 17v3"/></svg>Showing</small><b>All drivers</b></span><span class="sw">Pick driver ⇄</span>`:d||v?`<span><small><svg class="road" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 21M16 3l4 18M12 4v3M12 10.5v3M12 17v3"/></svg>Driving now</small><b>${esc(d||'No driver')}</b>${v?` <span class="plate">${esc(v)}</span>`:''}</span><span class="sw">Switch ⇄</span>`:`<span><small>Driving now</small><b>Who's driving?</b><small>Tap to pick the driver and car</small></span><span class="sw">Choose ›</span>`}
 let shD='',shV='';
 function openShift(){shD=shift.driver||(drivers.length===1?drivers[0]:'');shV=shift.veh||(vehicles.length===1?vehicles[0].reg:carOf(shD));shStartFor='';shEnding=false;lowOk='';$('#shEndOdo').value='';renderShiftPick();$('#shOv').hidden=false}
 async function closeOdo(end){const o={...shift.odo,end,endTime:nowT()};await patchDay(shift.odoDate,{[o.id]:o});await bumpOdo(shift.veh,end)}
 function readOdo(inp,min,label){const n=num($(inp).value);if(!(n>0)){$(inp).focus();toast('Enter the odometer reading');return null}
   if(min!=null&&n<min&&lowOk!==inp+n){lowOk=inp+n;toast(label+' is lower than '+fmt(min)+' km. Check it, or tap again to save.');return null}return n}
 function renderShiftPick(){
-  $('#shDrv').innerHTML=drivers.length?drivers.map(n=>`<button type="button" data-d="${esc(n)}" aria-pressed="${n===shD}"><span>${esc(n)}</span><span>${n===shD?'✓':''}</span></button>`).join(''):'<div class="empty">Add drivers in the Team tab</div>';
+  $('#shDrv').innerHTML=(drivers.length>1&&!(window.ME&&ME.role==='driver')?`<button type="button" data-d="" aria-pressed="${!shD}"><b>All drivers</b><span>${!shD?'✓':''}</span></button>`:'')+(drivers.length?drivers.map(n=>`<button type="button" data-d="${esc(n)}" aria-pressed="${n===shD}"><span>${esc(n)}</span><span>${n===shD?'✓':''}</span></button>`).join(''):'<div class="empty">Add drivers in the Team tab</div>');
   $('#shVeh').innerHTML=vehicles.length?vehicles.map(v=>`<button type="button" data-v="${esc(v.reg)}" aria-pressed="${v.reg===shV}"><span><span class="plate">${esc(v.reg)}</span> ${esc(v.name||'')}</span><span class="sub" style="margin:0">${esc(v.type||'')}</span></button>`).join(''):'<div class="empty">Add vehicles in the Team tab</div>';
   $('#shNote').textContent=shift.veh&&shV&&shV!==shift.veh?'Earlier entries stay on '+shift.veh+'. New entries go to '+shV+'.':'';
   $('#shGo').textContent='Done';
@@ -448,10 +449,10 @@ function renderShiftPick(){
   if(needStart){const vo=vObj(shV);$('#startOdoLbl').innerHTML='Odometer on '+esc(shV)+' (start) <span class="req">✱</span>'+(vo&&vo.last!=null?' <span class="sub">last '+fmt(vo.last)+'</span>':'');if(shStartFor!==shV){shStartFor=shV;$('#shStartOdo').value=vo&&vo.last!=null?vo.last:''}}}
 let shStartFor='',shEnding=false,lowOk='';
 $('#shift').onclick=openShift;$('#shClose').onclick=()=>$('#shOv').hidden=true;$('#shOv').onclick=e=>{if(e.target.id==='shOv')$('#shOv').hidden=true};
-$('#shDrv').onclick=e=>{const b=e.target.closest('[data-d]');if(b){shD=shD===b.dataset.d?'':b.dataset.d;const c=carOf(shD);if(c)shV=c;renderShiftPick()}};
+$('#shDrv').onclick=e=>{const b=e.target.closest('[data-d]');if(b){shD=b.dataset.d;const c=carOf(shD);if(c)shV=c;renderShiftPick()}};
 $('#shVeh').onclick=e=>{const b=e.target.closest('[data-v]');if(b){shV=shV===b.dataset.v?'':b.dataset.v;renderShiftPick()}};
 $('#shGo').onclick=async()=>{if(!ready)return toast('Still connecting…');
-  if(!drivers.length||!vehicles.length)return toast('Add drivers and vehicles in the Team tab first');if(!shD)return toast('Select the driver');if(!shV)return toast('Select the car');
+  if(!drivers.length||!vehicles.length)return toast('Add drivers and vehicles in the Team tab first');if(!shD&&drivers.length<2)return toast('Select the driver');if(shD&&!shV)return toast('Select the car');
   const needEnd=false,needStart=false;let end=null,start=null;
   if(needEnd){end=readOdo('#shEndOdo',shift.odoStart,'End reading');if(end==null)return}
   if(needStart){const vo=vObj(shV);start=readOdo('#shStartOdo',vo&&vo.last,'Start reading');if(start==null)return}
@@ -461,14 +462,14 @@ $('#shGo').onclick=async()=>{if(!ready)return toast('Still connecting…');
     else if(!shV)ns={driver:shD,veh:'',since:shift.since||nowT()};
     else if(!shift.since)ns.since=nowT();
     shift=ns;LS.set('taxi-shift',shift);if(shD)LS.set('taxi-drv',shD);todayAll=false;renderShift();renderDrivers();renderToday();$('#shOv').hidden=true;
-    toast(needEnd&&end&&shift.odoStart==null?'Shift closed':'Driving: '+[shD,shV].filter(Boolean).join(' · '))}catch(err){toast(errMsg(err))}};
+    toast(!shD?'Showing all drivers':'Driving: '+[shD,shV].filter(Boolean).join(' · '))}catch(err){toast(errMsg(err))}};
 $('#shEnd').onclick=async()=>{if(false){shEnding=true;renderShiftPick();$('#shEndOdo').focus();return toast('Enter the odometer reading to end the shift')}
   let end=null;if(false){end=readOdo('#shEndOdo',shift.odoStart,'End reading');if(end==null)return}
   try{if(end!=null)await closeOdo(end);const km=end!=null?end-shift.odoStart:0;shift={driver:'',veh:''};LS.set('taxi-shift',shift);renderShift();$('#shOv').hidden=true;toast('Shift ended'+(km>0?' · '+fmt(km)+' km driven':''))}catch(err){toast(errMsg(err))}};
 function renderDayHead(){const d=pD(day),t=today();$$('#dq button').forEach(b=>b.setAttribute('aria-pressed',addD(t,+b.dataset.jump)===day));$('#dName').textContent=day===t?'Today':day===addD(t,-1)?'Yesterday':DN[d.getDay()]+', '+dLabel(day);$('#dSub').textContent=(day===t||day===addD(t,-1)?DN[d.getDay()]+', '+dLabel(day)+' · ':'')+'tap to change';$('#dayIn').value=day}
 let todayAll=false;
-function renderToday(){const AL=entries(dayDoc),multi=drivers.length>1||new Set(AL.map(x=>x.driver).filter(Boolean)).size>1,one=!todayAll&&multi&&shift.driver,L=AL.filter(x=>!one||x.driver===shift.driver).sort(byTime),t=totals(L);
-  $('#tAll').hidden=!(multi&&shift.driver);$('#tAll').innerHTML=one?'Showing '+esc(shift.driver)+' only · <b>Show all drivers</b>':'Showing all drivers · <b>Show '+esc(shift.driver)+' only</b>';$('#rCount').textContent=t.n?t.n+' ride'+(t.n===1?'':'s')+' so far':'No rides yet';
+function renderToday(){const AL=entries(dayDoc),multi=drivers.length>1||new Set(AL.map(x=>x.driver).filter(Boolean)).size>1,one=multi&&shift.driver,L=AL.filter(x=>!one||x.driver===shift.driver).sort(byTime),t=totals(L);
+  $('#tAll').hidden=true;$('#tAll').innerHTML=one?'Showing '+esc(shift.driver)+' only · <b>Show all drivers</b>':'Showing all drivers · <b>Show '+esc(shift.driver)+' only</b>';$('#rCount').textContent=t.n?t.n+' ride'+(t.n===1?'':'s')+' so far':'No rides yet';
   $('#tSum').innerHTML=`<div><b>${rs(t.ride)}</b><span>${t.n} ride${t.n===1?'':'s'}</span></div><div><b>${rs(t.cost)}</b><span>Expenses${t.exp?' (fuel '+rs(t.fuel)+')':''}</span></div><div class="hand ${L.length?mood(t.save,tgtOf(L)).c:''}">${L.length?`<span class="emo" aria-hidden="true">${mood(t.save,tgtOf(L)).e}</span>`:''}<b>${rs(t.save)}</b><span>Saving (rides − expenses)${L.length?' · '+mood(t.save,tgtOf(L)).t+(day===today()?' day so far':' day'):''}</span></div>`;
   const oh='';
   $('#tList').innerHTML=oh+(L.length?'<h3>Entries</h3>'+(()=>{let n=0;return L.map(x=>itemHTML(x,day,x.type==='ride'?++n:0))})().join(''):(oh?'':'<div class="empty">Nothing added for this day.<br>Tap <b>+ Ride</b> or <b>+ Expense</b> above.</div>'))}
@@ -505,7 +506,7 @@ function openSheet(type,x,date){if(type==='exp')type='fuel';sType=type;editing=x
   $('#sRide').hidden=type!=='ride';$('#sExp').hidden=type!=='fuel';setCat(x?(x.type==='exp'?x.cat||'Other':'Fuel'):'Fuel');$('#sMore').hidden=!!x;$('#sDel').hidden=!x;$('#sDel').textContent='Delete this entry';$('#sDel').dataset.armed='';
   $('#sAmt').value=x?x.amt:'';$('#sFrom').value=x?x.from||'':'';$('#sTo').value=x?x.to||'':'';$('#sNote').value=x?x.note||'':'';
   $('#sTime').value=x?x.time||'':(date===today()?nowT():'');$('#sDate').value=date;setSrc(x?x.src||'Local':LS.get('taxi-src','Local'));
-  $('#sDrv').value=x&&x.driver?x.driver:(drivers.length===1?drivers[0]:x?'':(drivers.includes(shift.driver)?shift.driver:(drivers.includes(LS.get('taxi-drv',''))?LS.get('taxi-drv',''):'')));
+  $('#sDrv').value=x&&x.driver?x.driver:(drivers.length===1?drivers[0]:x?'':(drivers.includes(shift.driver)?shift.driver:''));
   $('#sVeh').value=x&&x.veh?x.veh:(vehicles.length===1?vehicles[0].reg:x?'':(vehicles.some(v=>v.reg===shift.veh)?shift.veh:carOf($('#sDrv').value)));
   $('#sKm').value=x&&x.km?x.km:'';$('#sPlace').value=x?x.place||'':(LS.get('taxi-places',{}).Fuel||[])[0]||'';$('#sLit').value=x&&x.lit?x.lit:'';$('#sOdo').value=x&&x.odo?x.odo:'';$('#sWork').value=x?x.work||'':'';$('#sDue').value=x&&x.due?x.due:'';dueTouched=!!(x&&x.due);
   if(!x&&type==='fuel')$('#sPlace').value='';
