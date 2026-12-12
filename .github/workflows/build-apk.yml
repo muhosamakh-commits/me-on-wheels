@@ -19,7 +19,7 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" "platforms;android-34" > /dev/null
       - name: Build and sign
-        run: bash build_apk.sh
+        run: bash build_apk.sh 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
       - name: Enable KVM for emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -44,7 +44,7 @@ jobs:
       - name: Save test results to ci-logs branch
         if: always()
         run: |
-          mkdir -p /tmp/ci && cp logcat-full.txt screen.png pid.txt /tmp/ci/ 2>/dev/null || true
+          mkdir -p /tmp/ci && cp build.log logcat-full.txt screen.png pid.txt /tmp/ci/ 2>/dev/null || true
           grep -E "AndroidRuntime|FATAL|com.meonwheels|chromium|Console|E/" logcat-full.txt > /tmp/ci/logcat-app.txt 2>/dev/null || true
           cd /tmp/ci && git init -q && git checkout -q -b ci-logs
           git -c user.name=ci -c user.email=ci@local add -A && git -c user.name=ci -c user.email=ci@local commit -q -m "CI logs ${{ github.run_number }}"

@@ -23,11 +23,16 @@ $BT/aapt2 compile --dir $A/res -o $OUT/res/compiled.zip
 $BT/aapt2 link -o $OUT/base.apk -I $JAR --manifest $A/AndroidManifest.xml \
   -A $ROOT/assets $OUT/res/compiled.zip --java $OUT/gen --auto-add-overlay \
   --min-sdk-version 24 --target-sdk-version 34 --version-code 1 --version-name 1.0
-javac -source 8 -target 8 -nowarn -encoding UTF-8 -bootclasspath $JAR -classpath $JAR \
-  -d $OUT/classes $(find $A/src $OUT/gen -name '*.java') 2>&1 | grep -v "warning" || true
+echo "Java sources:"; find $A/src $OUT/gen -name '*.java'
+javac --release 8 -nowarn -Xlint:-options -encoding UTF-8 -classpath $JAR \
+  -d $OUT/classes $(find $A/src $OUT/gen -name '*.java') || javac -source 8 -target 8 -Xlint:-options -encoding UTF-8 -bootclasspath $JAR -classpath $JAR -d $OUT/classes $(find $A/src $OUT/gen -name '*.java')
+echo "Classes:"; find $OUT/classes -name '*.class'
+test -f $OUT/classes/com/meonwheels/app/MainActivity.class
 $BT/d8 --release --min-api 24 --lib $JAR --output $OUT/dex $(find $OUT/classes -name '*.class')
 cp $OUT/base.apk $OUT/unsigned.apk
-(cd $OUT/dex && zip -q -j ../unsigned.apk classes.dex)
+ls -la $OUT/dex
+(cd $OUT/dex && zip -j ../unsigned.apk classes.dex)
+unzip -l $OUT/unsigned.apk | grep -E "classes.dex|AndroidManifest" 
 $BT/zipalign -f -p 4 $OUT/unsigned.apk $OUT/aligned.apk
 
 KS=$ROOT/release.keystore
