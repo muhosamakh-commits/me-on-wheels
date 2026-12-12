@@ -135,7 +135,7 @@ const setLgRole=r=>{lgRole=r;$$('#lgRole button').forEach(b=>b.setAttribute('ari
 $$('#lgRole button').forEach(b=>b.onclick=()=>setLgRole(b.dataset.r));
 function listenLogins(){if(unsubLog)unsubLog();unsubLog=FB.listenLogins(l=>{logins=l;renderLogins()},()=>{})}
 function renderLogins(){if(!$('#lgDrv'))return;const v=$('#lgDrv').value;$('#lgDrv').innerHTML='<option value="">Select driver…</option>'+drivers.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');$('#lgDrv').value=drivers.includes(v)?v:(drivers.length===1?drivers[0]:'');
-  $('#lgList').innerHTML=logins.length?logins.map(l=>`<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><span class="tx"><b>${esc(l.name||'')} <span class="chip ${l.role==='owner'?'in':''}">${l.role==='owner'?'Owner':'Driver'}</span></b><small>${esc(l.email)}</small></span><button data-rmlog="${esc(l.email)}" style="min-height:40px">Remove access</button></div>`).join(''):'<div class="empty">No driver logins yet</div>'}
+  $('#lgList').innerHTML=logins.length?logins.map(l=>`<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><span class="tx"><b>${esc(l.name||'')} <span class="chip ${l.role==='owner'?'in':''}">${l.role==='owner'?'Owner':'Driver'}</span></b><small>${esc(l.email)}${l.role!=='owner'&&drivers.length&&!drivers.includes(l.name)?' · <span style="color:var(--pkt);font-weight:700">driver removed, tap Remove access</span>':''}</small></span><button data-rmlog="${esc(l.email)}" style="min-height:40px">Remove access</button></div>`).join(''):'<div class="empty">No driver logins yet</div>'}
 $('#fLog').onsubmit=async e=>{e.preventDefault();const n=lgRole==='driver'?$('#lgDrv').value:$('#lgName').value.trim(),em=$('#lgEmail').value.trim(),pw=$('#lgPw').value;
   if(lgRole==='driver'&&!n)return toast('Select the driver');if(!/^\S+@\S+\.\S+$/.test(em))return toast('Enter a proper email');if(pw.length<6)return toast('Password needs 6 or more letters');
   const b=$('#lgGo');if(b.disabled)return;b.disabled=true;b.innerHTML='<span class="spin"></span>Making login…';
@@ -144,6 +144,9 @@ $('#fLog').onsubmit=async e=>{e.preventDefault();const n=lgRole==='driver'?$('#l
 $('#lgList').onclick=async e=>{const b=e.target.closest('[data-rmlog]');if(!b)return;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Sure?';return}try{await FB.removeLogin(b.dataset.rmlog);toast('Access removed')}catch(err){toast('Could not remove')}};
 """
 R("// ---------- Tabs", logins_js + "// ---------- Tabs")
+# removing a driver also removes their app login
+R("""b.textContent='Sure?';return}const l=drivers.slice();l.splice(+b.dataset.rmdrv,1);try{await saveDrivers(l)}catch(err){toast(errMsg(err))}};""",
+  """b.textContent=logins.some(x=>x.role!=='owner'&&x.name===drivers[+b.dataset.rmdrv])?'Remove + login?':'Sure?';return}const l=drivers.slice(),gone=l.splice(+b.dataset.rmdrv,1)[0];try{await saveDrivers(l);const lg=logins.filter(x=>x.role!=='owner'&&x.name===gone);for(const x of lg)await FB.removeLogin(x.email);toast(gone+' removed'+(lg.length?' · app login blocked':''))}catch(err){toast(errMsg(err))}};""")
 R("let db=null,dl=null,live=false,", "let db=null,live=false,")
 R("$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(", "$('#copy').onclick=async()=>{try{await clip(")
 R("async function copyText(t){try{await navigator.clipboard.writeText(t);", "async function copyText(t){try{await clip(t);")
