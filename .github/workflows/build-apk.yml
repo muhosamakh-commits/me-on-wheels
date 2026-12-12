@@ -54,9 +54,16 @@ jobs:
           name: Me-on-Wheels-apk
           path: out/Me on Wheels.apk
           if-no-files-found: error
+      - name: Zip for sharing
+        run: |
+          mkdir -p zipdir && cp "out/Me on Wheels.apk" zipdir/Me-on-Wheels.apk
+          printf 'Me on Wheels\n\n1. Unzip this file.\n2. Tap Me-on-Wheels.apk to install.\n3. If asked, allow installing apps from this source, then tap Install.\n4. If Play Protect warns, tap More details > Install anyway.\n5. Sign in with the email and password your owner gave you.\n' > zipdir/How-to-install.txt
+          (cd zipdir && zip -q -9 "../out/Me-on-Wheels.zip" Me-on-Wheels.apk How-to-install.txt)
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Me on Wheels build ${{ github.run_number }}
-          files: out/Me on Wheels.apk
+          files: |
+            out/Me on Wheels.apk
+            out/Me-on-Wheels.zip
