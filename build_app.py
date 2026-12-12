@@ -33,9 +33,16 @@ login_css = """
 .login p{text-align:center;color:#bbb;margin:0;font-size:14px}
 .login label{color:#ccc}
 .login input{background:#161616;color:#fff;border-color:#333}
-body[data-role=driver] [data-rmdrv],body[data-role=driver] [data-rmveh],body[data-role=driver] [data-edveh],body[data-role=driver] #fDrv,body[data-role=driver] #fVehAdd,body[data-role=driver] #sDel,body[data-role=driver] details.more,body[data-role=driver] #wDue,body[data-role=driver] #wOdo,body[data-role=driver] .tgt,body[data-role=driver] .own,body[data-role=driver] #drvSec,body[data-role=driver] #vehSec,body[data-role=driver] #pumpSec,body[data-role=driver] #placeSec,body[data-role=driver] #oilSec,body[data-role=driver] #kp .f,body[data-role=driver] #kp .h{display:none!important}
+body[data-role=driver] [data-rmdrv],body[data-role=driver] [data-rmveh],body[data-role=driver] [data-edveh],body[data-role=driver] #fDrv,body[data-role=driver] #fVehAdd,body[data-role=driver] details.more,body[data-role=driver] #wDue,body[data-role=driver] #wOdo,body[data-role=driver] .tgt,body[data-role=driver] .own,body[data-role=driver] #drvSec,body[data-role=driver] #vehSec,body[data-role=driver] #pumpSec,body[data-role=driver] #placeSec,body[data-role=driver] #oilSec,body[data-role=driver] #kp .f,body[data-role=driver] #kp .h{display:none!important}
 body[data-role=driver] #kp .r{grid-column:1/-1}
-body:not([data-role=owner]) #loginSec{display:none!important}
+body:not([data-role=owner]) #loginSec,body:not([data-role=owner]) #permSec{display:none!important}
+.pm{display:grid;gap:6px}.pm>span{font-size:14px;font-weight:600}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.seg button{min-height:40px;padding:4px;font-size:14px;background:var(--card);border:1.5px solid var(--ln)}
+.seg button[aria-pressed=true]{background:var(--em);border-color:var(--em);color:#0a0a0a}
+body.noexp [data-new=fuel]{display:none!important}body.noexp .quick{grid-template-columns:1fr}
+body.nomoney #tSum>div:nth-child(2){display:none}body.nomoney #tSum>div:first-child{grid-column:1/-1}body.nomoney #tSum .hand>b{display:none}
+body.nocar .shift .sw{display:none}body.nocar #shift{pointer-events:none}
+#sheet.ro .amt,#sheet.ro #sRide,#sheet.ro #sExp,#sheet.ro #sExtra,#sheet.ro .two,#sheet.ro label{pointer-events:none;opacity:.55}
 body[data-role=driver] #drivers>:not(.acct){display:none!important}
 .splash{position:fixed;inset:0;z-index:60;background:#0a0a0a;display:flex;align-items:center;justify-content:center;transition:opacity .35s}
 .splash.out{opacity:0;pointer-events:none}
@@ -89,7 +96,18 @@ R('''  <div id="drvList" style="display:grid;gap:8px"></div>''',
       <label>Password (6+ letters)<input id="lgPw" autocomplete="off" placeholder="Make one up and tell the driver"></label>
       <button class="go" type="submit" id="lgGo">Make login</button>
     </form>
-    <div id="lgList" style="display:grid;gap:8px"></div></div>''')
+    <div id="lgList" style="display:grid;gap:8px"></div></div>
+  <div class="card" id="permSec" style="display:grid;gap:12px"><h2 style="font-size:18px">Driver permissions</h2>
+    <label>Settings for<select id="pmWho"></select></label>
+    <p class="sub" id="pmNote" style="margin:-4px 0 0"></p>
+    <div class="pm"><span>Delete own entries</span><div class="seg" data-pk="del"><button type="button" data-pv="off">Off</button><button type="button" data-pv="day">Same day</button><button type="button" data-pv="hour">1 hour</button></div></div>
+    <div class="pm"><span>Edit own entries</span><div class="seg" data-pk="edit"><button type="button" data-pv="1">On</button><button type="button" data-pv="0">Off</button></div></div>
+    <div class="pm"><span>Add for past days</span><div class="seg" data-pk="past"><button type="button" data-pv="1">On</button><button type="button" data-pv="0">Off</button></div></div>
+    <div class="pm"><span>Add expenses</span><div class="seg" data-pk="exp"><button type="button" data-pv="1">On</button><button type="button" data-pv="0">Off</button></div></div>
+    <div class="pm"><span>See own expenses and saving</span><div class="seg" data-pk="money"><button type="button" data-pv="1">On</button><button type="button" data-pv="0">Off</button></div></div>
+    <div class="pm"><span>Switch car</span><div class="seg" data-pk="car"><button type="button" data-pv="1">On</button><button type="button" data-pv="0">Off</button></div></div>
+    <button type="button" id="pmReset" hidden>Use All drivers settings</button>
+  </div>''')
 
 # ---- driver report: only their own numbers, no owner sections
 R('<div class="filters"><label>Vehicle', '<div class="filters own"><label>Vehicle')
@@ -119,7 +137,7 @@ assert 'unsubTgt=FB.listenTargets' in s
 s = re.sub(r"function listenVehicles\(\)\{db\.doc\('meta/vehicles'\)[^\n]*", lambda m: "let unsubVeh=null;function listenVehicles(){if(unsubVeh)unsubVeh();unsubVeh=FB.listenVehicles(l=>{vehicles=l;vehReady=true;renderDrivers()},()=>{})}", s, count=1)
 assert 'unsubVeh=FB.listenVehicles' in s
 R("""function listenDrivers(){db.doc('meta/drivers').onSnapshot(s=>{const v=s.exists?s.data():null;drivers=(v&&Array.isArray(v.list))?v.list.slice():[];if(!s.metadata.fromCache)drvReady=true;renderDrivers()},()=>{})}""",
-  """let unsubDrv=null;function listenDrivers(){if(unsubDrv)unsubDrv();unsubDrv=FB.listenDrivers(l=>{drivers=window.ME&&ME.role==='driver'?[ME.name]:l;drvReady=true;renderDrivers();renderLogins()},()=>{})}""")
+  """let unsubDrv=null;function listenDrivers(){if(unsubDrv)unsubDrv();unsubDrv=FB.listenDrivers(l=>{drivers=window.ME&&ME.role==='driver'?[ME.name]:l;drvReady=true;renderDrivers();renderLogins();renderPerms()},()=>{})}""")
 
 # ---- files: Android share sheet instead of Claude downloads
 bridge = r"""
@@ -129,6 +147,8 @@ const dl={save:async({filename,data})=>{if(!AB)throw {code:'unavailable'};const 
 const clip=t=>{if(AB){AB.copy(t);return Promise.resolve()}return navigator.clipboard.writeText(t)};
 """
 R("// ---------- Share", bridge + "// ---------- Share")
+R("editing=x?{id:x.id,date}:null", "editing=x?{id:x.id,date,at:x.at}:null")
+R("const x={id:editing?editing.id:uid(),type:", "const x={id:editing?editing.id:uid(),at:editing&&editing.at||Date.now(),type:")
 logins_js = r"""
 let logins=[],unsubLog=null,lgRole='driver';
 const setLgRole=r=>{lgRole=r;$$('#lgRole button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===r));$('#wLgDrv').hidden=r!=='driver';$('#wLgName').hidden=r==='driver'};
@@ -143,7 +163,31 @@ $('#fLog').onsubmit=async e=>{e.preventDefault();const n=lgRole==='driver'?$('#l
   b.disabled=false;b.textContent='Make login'};
 $('#lgList').onclick=async e=>{const b=e.target.closest('[data-rmlog]');if(!b)return;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Sure?';return}try{await FB.removeLogin(b.dataset.rmlog);toast('Access removed')}catch(err){toast('Could not remove')}};
 """
-R("// ---------- Tabs", logins_js + "// ---------- Tabs")
+perms_js = r"""
+const PDEF={del:'off',edit:true,past:true,exp:true,money:true,car:true};
+let perms={all:{},by:{}},pmWho='',unsubPerm=null;
+const permOf=n=>({...PDEF,...(perms.all||{}),...((perms.by||{})[n]||{})});
+const myPerm=()=>window.ME&&ME.role==='driver'?permOf(ME.name):null;
+function applyPerms(){const p=myPerm(),b=document.body;b.classList.toggle('noexp',!!p&&!p.exp);b.classList.toggle('nomoney',!!p&&!p.money);b.classList.toggle('nocar',!!p&&!p.car);
+  ['#bFuel','#bExp','#bLit','#bPump','#bCat'].forEach(i=>{const t=$(i)&&$(i).closest('.two');if(t)t.hidden=!!p&&!p.exp})}
+function listenPerms(){if(unsubPerm)unsubPerm();unsubPerm=FB.listenPerms(v=>{perms={all:v.all||{},by:v.by||{}};applyPerms();renderPerms();renderToday()},()=>{})}
+function renderPerms(){if(!$('#pmWho'))return;const w=$('#pmWho');w.innerHTML='<option value="">All drivers</option>'+drivers.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');if(pmWho&&!drivers.includes(pmWho))pmWho='';w.value=pmWho;
+  const ov=pmWho&&(perms.by||{})[pmWho],p=pmWho?permOf(pmWho):{...PDEF,...(perms.all||{})};
+  $$('#permSec .seg').forEach(g=>{const k=g.dataset.pk,v=p[k];g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pv==='1'?v===true:b.dataset.pv==='0'?v===false:b.dataset.pv===v)))});
+  $('#pmNote').textContent=pmWho?(ov?'Own settings for '+pmWho:'Same as All drivers. Change any switch to give '+pmWho+' own settings.'):'These apply to every driver unless a driver has own settings.';$('#pmReset').hidden=!ov}
+$('#pmWho').onchange=e=>{pmWho=e.target.value;renderPerms()};
+$('#permSec').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const k=b.closest('.seg').dataset.pk,v=b.dataset.pv==='1'?true:b.dataset.pv==='0'?false:b.dataset.pv;
+  const np={all:{...(perms.all||{})},by:{...(perms.by||{})}};if(pmWho)np.by[pmWho]={...permOf(pmWho),[k]:v};else np.all={...PDEF,...np.all,[k]:v};perms=np;renderPerms();FB.savePerms(np);toast('Saved for '+(pmWho||'all drivers'))});
+$('#pmReset').onclick=()=>{const np={all:{...(perms.all||{})},by:{...(perms.by||{})}};delete np.by[pmWho];perms=np;renderPerms();FB.savePerms(np);toast(pmWho+' now uses All drivers settings')};
+// enforce on the driver's phone (Firebase rules enforce delete, edit and past days too)
+const _openSheet=openSheet;openSheet=function(type,x,date){_openSheet(type,x,date);const p=myPerm();$('#sheet').classList.remove('ro');$('#sGo').hidden=false;$('#sVeh').disabled=false;$('#sDate').removeAttribute('min');$('#sDate').removeAttribute('max');if(!p)return;
+  const canDel=!!x&&(p.del==='day'?date===today():p.del==='hour'?(x.at?Date.now()-x.at<3600e3:date===today()):false);$('#sDel').hidden=!canDel;
+  const ro=!!x&&!p.edit;$('#sheet').classList.toggle('ro',ro);$('#sGo').hidden=ro;if(ro)$('#sTitle').textContent=(canDel?'View or delete ':'View ')+(type==='ride'?'ride':'expense');
+  if(!p.past)$('#sDate').min=$('#sDate').max=today();$('#sVeh').disabled=!p.car};
+const _saveSheet=saveSheet;saveSheet=function(again){const p=myPerm();if(p){if(!p.past&&$('#sDate').value!==today())return toast('Only today can be added');if(!p.exp&&sType==='fuel'&&!editing)return toast('Expenses are added by the owner')}return _saveSheet(again)};
+{const _bg=$('#bGo').onclick;$('#bGo').onclick=e=>{const p=myPerm();if(p&&!p.past&&$('#bDate').value!==today())return toast('Only today can be added');return _bg(e)}}
+"""
+R("// ---------- Tabs", logins_js + perms_js + "// ---------- Tabs")
 # removing a driver also removes their app login
 R("""b.textContent='Sure?';return}const l=drivers.slice();l.splice(+b.dataset.rmdrv,1);try{await saveDrivers(l)}catch(err){toast(errMsg(err))}};""",
   """b.textContent=logins.some(x=>x.role!=='owner'&&x.name===drivers[+b.dataset.rmdrv])?'Remove + login?':'Sure?';return}const l=drivers.slice(),gone=l.splice(+b.dataset.rmdrv,1)[0];try{await saveDrivers(l);const lg=logins.filter(x=>x.role!=='owner'&&x.name===gone);for(const x of lg)await FB.removeLogin(x.email);toast(gone+' removed'+(lg.length?' · app login blocked':''))}catch(err){toast(errMsg(err))}};""")
@@ -180,7 +224,7 @@ R("""(async()=>{const C=window.claude;
   $('#logout').onclick=async()=>{const b=$('#logout');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to sign out';return}b.dataset.armed='';b.textContent='Sign out';await FB.logout()};
   $('#rbOut').onclick=()=>FB.logout();
   let started=false;
-  const stop=()=>{ready=false;if(!started)return;[unsub,unsubDay,unsubDrv,unsubVeh,unsubLog,unsubTgt].forEach(f=>{if(f)f()});unsub=unsubDay=unsubDrv=unsubVeh=unsubLog=unsubTgt=null;days={};dayDoc=null;render();renderToday();started=false};
+  const stop=()=>{ready=false;if(!started)return;[unsub,unsubDay,unsubDrv,unsubVeh,unsubLog,unsubTgt,unsubPerm].forEach(f=>{if(f)f()});unsub=unsubDay=unsubDrv=unsubVeh=unsubLog=unsubTgt=unsubPerm=null;days={};dayDoc=null;render();renderToday();started=false};
   const RB={unclaimed:['Set up owner','No owner is set up yet. Are you the owner of this taxi business? The owner sees every driver, car and report.'],none:['No access yet','This account is not linked to a driver. Ask the owner to give you a login in the Team tab, then tap Check again.'],offline:['No internet','Connect to the internet once to finish signing in.']};
   const t0=Date.now();const hideSplash=()=>{const sp=$('#splash');if(!sp||sp.classList.contains('out'))return;setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),400)},Math.max(0,1200-(Date.now()-t0)))};setTimeout(hideSplash,8000);
   function apply(u){window.ME=u;hideSplash();const ok=!!u&&(u.role==='owner'||u.role==='driver');
@@ -188,7 +232,7 @@ R("""(async()=>{const C=window.claude;
     if(u&&!ok){$('#rbTitle').textContent=RB[u.role][0];$('#rbText').textContent=RB[u.role][1];$('#rbClaim').hidden=u.role!=='unclaimed'}
     $('#who').textContent=u?'Signed in as '+u.email+(ok?' · '+(u.role==='owner'?'Owner':'Driver: '+u.name):''):'Not signed in';
     stop();
-    if(ok){LS.set('taxi-email',u.email);if(u.role==='driver'){drivers=[u.name];shift.driver=u.name;LS.set('taxi-shift',shift);LS.set('taxi-drv',u.name)}setStatus('Connecting…');ready=true;listenDrivers();listenVehicles();listenTargets();listenMonth();listenDay();if(u.role==='owner')listenLogins();started=true}
+    if(ok){LS.set('taxi-email',u.email);if(u.role==='driver'){drivers=[u.name];shift.driver=u.name;LS.set('taxi-shift',shift);LS.set('taxi-drv',u.name)}setStatus('Connecting…');ready=true;listenDrivers();listenVehicles();listenTargets();listenPerms();listenMonth();listenDay();if(u.role==='owner')listenLogins();started=true}
     else if(!u){lgReset();$('#lEmail').value=LS.get('taxi-email','')}
     else lgReset()}
   $('#rbClaim').onclick=async()=>{const b=$('#rbClaim');if(b.disabled)return;b.disabled=true;b.textContent='Setting up…';let err=null;try{await FB.claimOwner()}catch(e){err=e}

@@ -126,6 +126,10 @@ window.FB = {
   listenVehicles(next, err) {
     return onSnapshot(doc(db, 'meta', 'vehicles'), d => { const v = d.exists() ? d.data() : null; next(v && Array.isArray(v.list) ? v.list.filter(x => x && x.reg) : []); }, err);
   },
+  listenPerms(next, err) {
+    return onSnapshot(doc(db, 'meta', 'perms'), d => next(d.exists() ? d.data() : {}), err);
+  },
+  savePerms(v) { setDoc(doc(db, 'meta', 'perms'), v).catch(fail); },
   listenTargets(next, err) {
     return onSnapshot(doc(db, 'meta', 'targets'), d => { const v = d.exists() ? d.data() : null; next((v && v.t) || {}); }, err);
   },

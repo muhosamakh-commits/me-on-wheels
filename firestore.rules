@@ -15,6 +15,17 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(myEmail())).data.role == 'driver';
     }
     function isMember() { return isOwner() || isDriver(); }
+    // Driver permissions set by the owner in the app (Team > Driver permissions)
+    function permsPath() { return /databases/$(database)/documents/meta/perms; }
+    function perm(k, d) {
+      let P = exists(permsPath()) ? get(permsPath()).data : {};
+      let mine = P.get('by', {}).get(get(myUser()).data.get('name', ''), null);
+      return mine != null ? mine.get(k, d) : P.get('all', {}).get(k, d);
+    }
+    // Pakistan time (UTC+5)
+    function isToday(d) {
+      return timestamp.date(int(d[0:4]), int(d[5:7]), int(d[8:10])) == (request.time + duration.value(5, 'h')).date();
+    }
 
     match /meta/owner {
       allow read: if signedIn();
@@ -25,6 +36,10 @@ service cloud.firestore {
       allow write: if isOwner();
     }
     match /meta/vehicles {
+      allow read: if isMember();
+      allow write: if isOwner();
+    }
+    match /meta/perms {
       allow read: if isMember();
       allow write: if isOwner();
     }
@@ -40,12 +55,15 @@ service cloud.firestore {
       allow read: if isOwner() || (isDriver() && resource.data.uid == request.auth.uid);
       allow create: if isOwner() || (isDriver()
         && request.resource.data.uid == request.auth.uid
-        && id == request.resource.data.date + '__' + request.auth.uid);
-      // Drivers can add and fix their own entries but not remove them.
+        && id == request.resource.data.date + '__' + request.auth.uid
+        && (perm('past', true) || isToday(request.resource.data.date)));
       allow update: if isOwner() || (isDriver()
         && resource.data.uid == request.auth.uid
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.e.keys().hasAll(resource.data.e.keys()));
+        && (perm('past', true) || isToday(resource.data.date))
+        && (perm('edit', true) || request.resource.data.e.diff(resource.data.e).changedKeys().size() == 0)
+        && (request.resource.data.e.diff(resource.data.e).removedKeys().size() == 0
+            || (perm('del', 'off') != 'off' && isToday(resource.data.date))));
       allow delete: if isOwner();
     }
   }
