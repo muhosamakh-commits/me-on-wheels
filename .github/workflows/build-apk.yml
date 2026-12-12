@@ -20,6 +20,35 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" "platforms;android-34" > /dev/null
       - name: Build and sign
         run: bash build_apk.sh
+      - name: Enable KVM for emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Launch app on emulator and capture logs
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            cp "out/Me on Wheels.apk" /tmp/app.apk
+            adb install -r /tmp/app.apk
+            adb logcat -c
+            adb shell am start -W -n com.meonwheels.app/.MainActivity
+            sleep 25
+            adb logcat -d -v time > logcat-full.txt || true
+            adb exec-out screencap -p > screen.png || true
+            adb shell pidof com.meonwheels.app > pid.txt || echo "NOT RUNNING" > pid.txt
+      - name: Save test results to ci-logs branch
+        if: always()
+        run: |
+          mkdir -p /tmp/ci && cp logcat-full.txt screen.png pid.txt /tmp/ci/ 2>/dev/null || true
+          grep -E "AndroidRuntime|FATAL|com.meonwheels|chromium|Console|E/" logcat-full.txt > /tmp/ci/logcat-app.txt 2>/dev/null || true
+          cd /tmp/ci && git init -q && git checkout -q -b ci-logs
+          git -c user.name=ci -c user.email=ci@local add -A && git -c user.name=ci -c user.email=ci@local commit -q -m "CI logs ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" ci-logs
       - uses: actions/upload-artifact@v4
         with:
           name: Me-on-Wheels-apk
