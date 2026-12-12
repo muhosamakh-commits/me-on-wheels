@@ -5,10 +5,11 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function myEmail() { return request.auth.token.email.lower(); }
-    // Owners: add more emails to this list (lowercase, in quotes, comma between), then Publish.
-    function isOwner() { return signedIn() && myEmail() in [
+    function myUser() { return /databases/$(database)/documents/users/$(myEmail()); }
+    // Main owner is fixed here. More owners can be added from the app (Team > App logins > Owner).
+    function isOwner() { return signedIn() && (myEmail() in [
       'muhosamakh@gmail.com'
-    ]; }
+    ] || (exists(myUser()) && get(myUser()).data.role == 'owner')); }
     function isDriver() {
       return signedIn() && exists(/databases/$(database)/documents/users/$(myEmail()))
         && get(/databases/$(database)/documents/users/$(myEmail())).data.role == 'driver';

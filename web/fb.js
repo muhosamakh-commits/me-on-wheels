@@ -43,6 +43,7 @@ async function resolveRole(u) {
     const ok = await Promise.race([tryOwner.then(() => true, () => false), new Promise(r => setTimeout(() => r(null), 10000))]);
     if (ok) return { role: 'owner' };
     const us = await getDoc(doc(db, 'users', email));
+    if (us.exists() && us.data().role === 'owner') return { role: 'owner' };
     if (us.exists() && us.data().role === 'driver') return { role: 'driver', name: us.data().name || '' };
     if (ok === null) throw new Error('timeout');
     return { role: 'none' };
@@ -135,7 +136,7 @@ window.FB = {
   listenLogins(next, err) {
     return onSnapshot(collection(db, 'users'), s => next(s.docs.map(d => ({ email: d.id, ...d.data() }))), err);
   },
-  async addLogin(email, pw, name) {
+  async addLogin(email, pw, name, role) {
     email = lc(email);
     // A second Firebase app makes the account without signing the owner out.
     const tmp = initializeApp(cfg, 'mk' + Date.now());
@@ -145,7 +146,7 @@ window.FB = {
       catch (e) { if (!(e && e.code === 'auth/email-already-in-use')) throw e; }
       await signOut(a2).catch(() => {});
     } finally { deleteApp(tmp).catch(() => {}); }
-    await setDoc(doc(db, 'users', email), { role: 'driver', name });
+    await setDoc(doc(db, 'users', email), { role: role === 'owner' ? 'owner' : 'driver', name: name || email });
   },
   removeLogin(email) { return deleteDoc(doc(db, 'users', lc(email))); }
 };

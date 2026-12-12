@@ -244,13 +244,15 @@ details.day .list{margin:0;padding:0 10px 10px}
   <form id="fDrv" style="display:grid;grid-template-columns:1fr auto;gap:8px" autocomplete="off"><input id="drvName" placeholder="Driver name" maxlength="40" aria-label="Driver name"><button class="go" type="submit">Add</button></form>
   <div id="drvList" style="display:grid;gap:8px"></div>
   <div class="card acct" style="display:grid;gap:10px;margin-top:10px"><h2 style="font-size:18px">Account</h2><p class="sub" style="margin:0" id="who">Not signed in</p><button id="logout">Sign out</button></div>
-  <div class="card" id="loginSec" style="display:grid;gap:10px"><h2 style="font-size:18px">Driver logins</h2>
-    <p class="sub" style="margin:0">Give each driver an email and password for the app. They only see and add their own rides and expenses.</p>
+  <div class="card" id="loginSec" style="display:grid;gap:10px"><h2 style="font-size:18px">App logins</h2>
+    <p class="sub" style="margin:0">Make a login for anyone who uses the app. Drivers only see and add their own rides and expenses. Owners see and manage everything.</p>
     <form id="fLog" style="display:grid;gap:8px" autocomplete="off">
-      <label>Driver<select id="lgDrv"></select></label>
+      <div class="src" id="lgRole"><button type="button" data-r="driver" aria-pressed="true">Driver</button><button type="button" data-r="owner" aria-pressed="false">Owner</button></div>
+      <label id="wLgDrv"><span>Driver <span class="req">✱</span></span><select id="lgDrv"></select></label>
+      <label id="wLgName" hidden>Name<input id="lgName" maxlength="40" placeholder="e.g. Ahmed (partner)"></label>
       <label>Email<input type="email" id="lgEmail" placeholder="driver@gmail.com" autocomplete="off"></label>
       <label>Password (6+ letters)<input id="lgPw" autocomplete="off" placeholder="Make one up and tell the driver"></label>
-      <button class="go" type="submit" id="lgGo">Give login</button>
+      <button class="go" type="submit" id="lgGo">Make login</button>
     </form>
     <div id="lgList" style="display:grid;gap:8px"></div></div>
   <h2 style="margin-top:12px">Vehicles</h2>
@@ -762,15 +764,17 @@ $('#drvList').onclick=async e=>{const b=e.target.closest('[data-rmdrv]');if(!b)r
 $('#drvList').addEventListener('change',async e=>{const i=e.target.closest('[data-tgt]');if(!i)return;const t={...targets},v=num(i.value);if(v>0)t[i.dataset.tgt]=v;else delete t[i.dataset.tgt];try{await saveTargets(t);toast('Target for '+i.dataset.tgt+': '+(v>0?rs(v):rs(MOOD_TOP)+' (default)'))}catch(err){toast(errMsg(err))}});
 
 
-let logins=[],unsubLog=null;
+let logins=[],unsubLog=null,lgRole='driver';
+const setLgRole=r=>{lgRole=r;$$('#lgRole button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===r));$('#wLgDrv').hidden=r!=='driver';$('#wLgName').hidden=r==='driver'};
+$$('#lgRole button').forEach(b=>b.onclick=()=>setLgRole(b.dataset.r));
 function listenLogins(){if(unsubLog)unsubLog();unsubLog=FB.listenLogins(l=>{logins=l;renderLogins()},()=>{})}
 function renderLogins(){if(!$('#lgDrv'))return;const v=$('#lgDrv').value;$('#lgDrv').innerHTML='<option value="">Select driver…</option>'+drivers.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');$('#lgDrv').value=drivers.includes(v)?v:(drivers.length===1?drivers[0]:'');
-  $('#lgList').innerHTML=logins.length?logins.map(l=>`<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><span class="tx"><b>${esc(l.name||'')}</b><small>${esc(l.email)}</small></span><button data-rmlog="${esc(l.email)}" style="min-height:40px">Remove access</button></div>`).join(''):'<div class="empty">No driver logins yet</div>'}
-$('#fLog').onsubmit=async e=>{e.preventDefault();const n=$('#lgDrv').value,em=$('#lgEmail').value.trim(),pw=$('#lgPw').value;
-  if(!n)return toast('Select the driver');if(!/^\S+@\S+\.\S+$/.test(em))return toast('Enter a proper email');if(pw.length<6)return toast('Password needs 6 or more letters');
+  $('#lgList').innerHTML=logins.length?logins.map(l=>`<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><span class="tx"><b>${esc(l.name||'')} <span class="chip ${l.role==='owner'?'in':''}">${l.role==='owner'?'Owner':'Driver'}</span></b><small>${esc(l.email)}</small></span><button data-rmlog="${esc(l.email)}" style="min-height:40px">Remove access</button></div>`).join(''):'<div class="empty">No driver logins yet</div>'}
+$('#fLog').onsubmit=async e=>{e.preventDefault();const n=lgRole==='driver'?$('#lgDrv').value:$('#lgName').value.trim(),em=$('#lgEmail').value.trim(),pw=$('#lgPw').value;
+  if(lgRole==='driver'&&!n)return toast('Select the driver');if(!/^\S+@\S+\.\S+$/.test(em))return toast('Enter a proper email');if(pw.length<6)return toast('Password needs 6 or more letters');
   const b=$('#lgGo');b.disabled=true;b.textContent='Making login…';
-  try{await FB.addLogin(em,pw,n);toast('Login ready for '+n,em+' · '+pw);$('#lgEmail').value='';$('#lgPw').value=''}catch(err){const c=err&&err.code||'';toast(/weak-password/.test(c)?'Password too weak':/invalid-email/.test(c)?'Email not valid':/network/.test(c)?'No internet':'Could not make login ('+c+')')}
-  b.disabled=false;b.textContent='Give login'};
+  try{await FB.addLogin(em,pw,n,lgRole);toast((lgRole==='owner'?'Owner':'Driver')+' login ready',em+' · '+pw);$('#lgEmail').value='';$('#lgPw').value='';$('#lgName').value=''}catch(err){const c=err&&err.code||'';toast(/weak-password/.test(c)?'Password too weak':/invalid-email/.test(c)?'Email not valid':/network/.test(c)?'No internet':'Could not make login ('+c+')')}
+  b.disabled=false;b.textContent='Make login'};
 $('#lgList').onclick=async e=>{const b=e.target.closest('[data-rmlog]');if(!b)return;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Sure?';return}try{await FB.removeLogin(b.dataset.rmlog);toast('Access removed')}catch(err){toast('Could not remove')}};
 // ---------- Tabs
 function showTab(t){$$('.nav [data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t));['today','bulk','report','drivers'].forEach(id=>$('#'+id).hidden=id!==t);window.scrollTo(0,0)}
