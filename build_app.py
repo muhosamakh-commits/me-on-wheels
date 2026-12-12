@@ -154,7 +154,10 @@ R("""(async()=>{const C=window.claude;
     stop();
     if(ok){LS.set('taxi-email',u.email);if(u.role==='driver'){drivers=[u.name];shift.driver=u.name;LS.set('taxi-shift',shift);LS.set('taxi-drv',u.name)}setStatus('Connecting…');ready=true;listenDrivers();listenVehicles();listenMonth();listenDay();if(u.role==='owner')listenLogins();started=true}
     else if(!u)$('#lEmail').value=LS.get('taxi-email','')}
-  $('#rbClaim').onclick=async()=>{try{await FB.claimOwner()}catch(e){toast('Someone else is already the owner')}apply(await FB.recheck())};
+  $('#rbClaim').onclick=async()=>{const b=$('#rbClaim');if(b.disabled)return;b.disabled=true;b.textContent='Setting up…';let err=null;try{await FB.claimOwner()}catch(e){err=e}
+    let u=null;try{u=await FB.recheck()}catch(e){}b.disabled=false;b.textContent="Yes, I'm the owner";
+    if(u&&u.role==='owner'){toast('You are the owner');apply(u);return}
+    if(err)toast(u&&u.role!=='unclaimed'?'Another account is already the owner':'Could not set owner: '+(err.code||err.message||err));if(u)apply(u)};
   $('#rbAgain').onclick=async()=>apply(await FB.recheck());
   FB.onUser(apply);
 })();""")
