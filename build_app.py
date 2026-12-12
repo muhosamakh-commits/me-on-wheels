@@ -6,7 +6,9 @@ Usage: python3 build_app.py [config.json]
 """
 import json, re, sys
 
-src = open('/home/claude/taxi/index.html', encoding='utf-8').read()
+import os
+HERE = os.path.dirname(os.path.abspath(__file__))
+src = open(os.path.join(HERE, 'web-artifact-index.html'), encoding='utf-8').read()
 cfg = 'null'
 if len(sys.argv) > 1:
     cfg = json.dumps(json.load(open(sys.argv[1])))
@@ -119,5 +121,5 @@ R("(()=>{const C=window.FB_CONFIG;", "window.onAndroidBack=()=>{if(!$('#ov').hid
 # config + firebase bundle before the main script
 R('<script>\n{\nconst $=', '<script>window.FB_CONFIG=' + cfg + ';</script>\n<script src="lib/fb.js"></script>\n<script>\n{\nconst $=')
 
-open('/home/claude/apk/assets/index.html', 'w', encoding='utf-8').write(s)
+open(os.path.join(HERE, 'assets', 'index.html'), 'w', encoding='utf-8').write(s)
 print('ok', len(s))

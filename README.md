@@ -8,8 +8,7 @@ Needs network access to dl.google.com (Android SDK download, first build only).
 1. Put the Firebase web config in `firebase-config.json`, e.g.
    {"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}
 2. `python3 build_app.py firebase-config.json`   (writes assets/index.html with the config)
-   Note: build_app.py reads the page from /home/claude/taxi/index.html; copy web-artifact-index.html there first,
-   or skip this step if assets/index.html already has the config.
+   (reads web-artifact-index.html; GitHub Actions builds automatically on every push to main)
 3. `bash build_apk.sh`   (downloads SDK tools on first run, outputs out/Me on Wheels.apk)
 
 Keep `release.keystore` (password meonwheels): app updates must be signed with the same key.
