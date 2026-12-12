@@ -5,19 +5,17 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function myEmail() { return request.auth.token.email.lower(); }
-    function ownerDoc() { return /databases/$(database)/documents/meta/owner; }
-    function isOwner() { return signedIn() && exists(ownerDoc()) && get(ownerDoc()).data.uid == request.auth.uid; }
+    // The owner is fixed here. To change owner, change this email and Publish.
+    function isOwner() { return signedIn() && myEmail() == 'muhosamakh@gmail.com'; }
     function isDriver() {
       return signedIn() && exists(/databases/$(database)/documents/users/$(myEmail()))
         && get(/databases/$(database)/documents/users/$(myEmail())).data.role == 'driver';
     }
     function isMember() { return isOwner() || isDriver(); }
 
-    // The first account that taps "I'm the owner" becomes owner. Nobody can change it afterwards.
     match /meta/owner {
       allow read: if signedIn();
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
-      allow update, delete: if false;
+      allow write: if isOwner();
     }
     match /meta/drivers {
       allow read: if isMember();

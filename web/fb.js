@@ -6,7 +6,7 @@ import {
 } from 'firebase/firestore';
 
 // Data layout
-//   meta/owner          {uid, email}             first account to claim it is the owner
+//   meta/owner          {uid, email}             written by the owner; owner email is fixed in firestore.rules
 //   meta/drivers        {list:[names]}           owner edits
 //   meta/vehicles       {list:[...]}             everyone signed in (odometer updates)
 //   users/{email}       {role:'driver', name}    owner gives a driver a login
@@ -36,14 +36,18 @@ function merge(snapDocs, keep) {
 async function resolveRole(u) {
   const email = lc(u.email);
   try {
+    // Only the owner email written in the Firebase rules is allowed to write meta/owner.
     const own = await getDoc(doc(db, 'meta', 'owner'));
-    if (!own.exists()) return { role: 'unclaimed' };
-    if (own.data().uid === u.uid) return { role: 'owner' };
+    if (own.exists() && lc(own.data().email) === email) return { role: 'owner' };
+    const tryOwner = setDoc(doc(db, 'meta', 'owner'), { uid: u.uid, email });
+    const ok = await Promise.race([tryOwner.then(() => true, () => false), new Promise(r => setTimeout(() => r(null), 10000))]);
+    if (ok) return { role: 'owner' };
     const us = await getDoc(doc(db, 'users', email));
     if (us.exists() && us.data().role === 'driver') return { role: 'driver', name: us.data().name || '' };
+    if (ok === null) throw new Error('timeout');
     return { role: 'none' };
   } catch (e) {
-    // offline on first start of the day: use the last known role for this account
+    // offline on first start: use the last known role for this account
     const c = LSget('mow-role', null);
     if (c && c.uid === u.uid) return { role: c.role, name: c.name };
     return { role: 'offline' };
