@@ -1,0 +1,24 @@
+Java sources:
+/home/runner/work/me-on-wheels/me-on-wheels/android/src/com/meonwheels/app/ShareProvider.java
+/home/runner/work/me-on-wheels/me-on-wheels/android/src/com/meonwheels/app/MainActivity.java
+/home/runner/work/me-on-wheels/me-on-wheels/out/gen/com/meonwheels/app/R.java
+Note: /home/runner/work/me-on-wheels/me-on-wheels/android/src/com/meonwheels/app/MainActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Classes:
+/home/runner/work/me-on-wheels/me-on-wheels/out/classes/com/meonwheels/app/R$mipmap.class
+/home/runner/work/me-on-wheels/me-on-wheels/out/classes/com/meonwheels/app/ShareProvider.class
+/home/runner/work/me-on-wheels/me-on-wheels/out/classes/com/meonwheels/app/R$color.class
+/home/runner/work/me-on-wheels/me-on-wheels/out/classes/com/meonwheels/app/MainActivity$Bridge.class
+/home/runner/work/me-on-wheels/me-on-wheels/out/classes/com/meonwheels/app/MainActivity.class
+/home/runner/work/me-on-wheels/me-on-wheels/out/classes/com/meonwheels/app/R$style.class
+/home/runner/work/me-on-wheels/me-on-wheels/out/classes/com/meonwheels/app/MainActivity$1.class
+/home/runner/work/me-on-wheels/me-on-wheels/out/classes/com/meonwheels/app/R.class
+/home/runner/work/me-on-wheels/me-on-wheels/out/classes/com/meonwheels/app/R$drawable.class
+total 20
+drwxr-xr-x 2 runner runner  4096 Dec 12 09:33 .
+drwxr-xr-x 6 runner runner  4096 Dec 12 09:33 ..
+-rw-r--r-- 1 runner runner 12288 Dec 12 09:33 classes.dex
+  adding: classes.dex (deflated 51%)
+     3956  1980-01-01 00:00   AndroidManifest.xml
+    12288  2026-12-12 09:33   classes.dex
+-rw-r--r-- 1 runner runner 660807 Dec 12 09:33 /home/runner/work/me-on-wheels/me-on-wheels/out/Me on Wheels.apk
