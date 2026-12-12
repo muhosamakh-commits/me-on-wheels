@@ -77,6 +77,7 @@ label{display:grid;gap:5px;font-size:14px;font-weight:600;color:var(--mut)}
 .chip{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--emk);color:var(--ink);margin-right:4px;vertical-align:1px}
 .vplate{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.4px;padding:0 6px;border:1.5px solid #0a0a0a;border-radius:5px;margin-right:4px;vertical-align:1px;line-height:1.5;white-space:nowrap;color:#0a0a0a;background:var(--em)}
 .chip.in{background:#0a0a0a;color:#c6f432;border:1px solid #c6f432}
+.tall{background:none!important;min-height:36px;width:100%;font-size:13px;color:var(--mut);font-weight:400;margin-top:4px;padding:6px}.tall b{color:var(--ink);text-decoration:underline}
 .empty{padding:26px 16px;border:1.5px dashed var(--ln);border-radius:var(--r);text-align:center;color:var(--mut)}
 </style>
 <main>
@@ -93,6 +94,7 @@ label{display:grid;gap:5px;font-size:14px;font-weight:600;color:var(--mut)}
     <button class="q-fuel" data-new="fuel"><span>+</span>Expense</button>
   </div>
   <div class="sum" id="tSum"></div>
+  <button type="button" class="tall" id="tAll" hidden></button>
   <div class="list" id="tList"></div>
 </section>
 
@@ -458,17 +460,20 @@ $('#shGo').onclick=async()=>{if(!ready)return toast('Still connecting…');
     if(needStart){const o={id:uid(),type:'odo',veh:shV,driver:shD,start,time:nowT()};await patchDay(today(),{[o.id]:o});await bumpOdo(shV,start);ns={driver:shD,veh:shV,since:nowT(),odoStart:start,odo:o,odoDate:today()}}
     else if(!shV)ns={driver:shD,veh:'',since:shift.since||nowT()};
     else if(!shift.since)ns.since=nowT();
-    shift=ns;LS.set('taxi-shift',shift);if(shD)LS.set('taxi-drv',shD);renderShift();renderDrivers();$('#shOv').hidden=true;
+    shift=ns;LS.set('taxi-shift',shift);if(shD)LS.set('taxi-drv',shD);todayAll=false;renderShift();renderDrivers();renderToday();$('#shOv').hidden=true;
     toast(needEnd&&end&&shift.odoStart==null?'Shift closed':'Driving: '+[shD,shV].filter(Boolean).join(' · '))}catch(err){toast(errMsg(err))}};
 $('#shEnd').onclick=async()=>{if(false){shEnding=true;renderShiftPick();$('#shEndOdo').focus();return toast('Enter the odometer reading to end the shift')}
   let end=null;if(false){end=readOdo('#shEndOdo',shift.odoStart,'End reading');if(end==null)return}
   try{if(end!=null)await closeOdo(end);const km=end!=null?end-shift.odoStart:0;shift={driver:'',veh:''};LS.set('taxi-shift',shift);renderShift();$('#shOv').hidden=true;toast('Shift ended'+(km>0?' · '+fmt(km)+' km driven':''))}catch(err){toast(errMsg(err))}};
 function renderDayHead(){const d=pD(day),t=today();$$('#dq button').forEach(b=>b.setAttribute('aria-pressed',addD(t,+b.dataset.jump)===day));$('#dName').textContent=day===t?'Today':day===addD(t,-1)?'Yesterday':DN[d.getDay()]+', '+dLabel(day);$('#dSub').textContent=(day===t||day===addD(t,-1)?DN[d.getDay()]+', '+dLabel(day)+' · ':'')+'tap to change';$('#dayIn').value=day}
-function renderToday(){const L=entries(dayDoc).sort(byTime),t=totals(L);$('#rCount').textContent=t.n?t.n+' ride'+(t.n===1?'':'s')+' so far':'No rides yet';
+let todayAll=false;
+function renderToday(){const AL=entries(dayDoc),multi=drivers.length>1||new Set(AL.map(x=>x.driver).filter(Boolean)).size>1,one=!todayAll&&multi&&shift.driver,L=AL.filter(x=>!one||x.driver===shift.driver).sort(byTime),t=totals(L);
+  $('#tAll').hidden=!(multi&&shift.driver);$('#tAll').innerHTML=one?'Showing '+esc(shift.driver)+' only · <b>Show all drivers</b>':'Showing all drivers · <b>Show '+esc(shift.driver)+' only</b>';$('#rCount').textContent=t.n?t.n+' ride'+(t.n===1?'':'s')+' so far':'No rides yet';
   $('#tSum').innerHTML=`<div><b>${rs(t.ride)}</b><span>${t.n} ride${t.n===1?'':'s'}</span></div><div><b>${rs(t.cost)}</b><span>Expenses${t.exp?' (fuel '+rs(t.fuel)+')':''}</span></div><div class="hand ${L.length?mood(t.save,tgtOf(L)).c:''}">${L.length?`<span class="emo" aria-hidden="true">${mood(t.save,tgtOf(L)).e}</span>`:''}<b>${rs(t.save)}</b><span>Saving (rides − expenses)${L.length?' · '+mood(t.save,tgtOf(L)).t+(day===today()?' day so far':' day'):''}</span></div>`;
   const oh='';
   $('#tList').innerHTML=oh+(L.length?'<h3>Entries</h3>'+(()=>{let n=0;return L.map(x=>itemHTML(x,day,x.type==='ride'?++n:0))})().join(''):(oh?'':'<div class="empty">Nothing added for this day.<br>Tap <b>+ Ride</b> or <b>+ Expense</b> above.</div>'))}
 $$('#dq button').forEach(b=>b.onclick=()=>{day=addD(today(),+b.dataset.jump);listenDay()});
+$('#tAll').onclick=()=>{todayAll=!todayAll;renderToday()};
 $('#dPrev').onclick=()=>{day=addD(day,-1);listenDay()};
 $('#dNext').onclick=()=>{day=addD(day,1);listenDay()};
 $('#dayIn').onchange=e=>{if(e.target.value){day=e.target.value;listenDay()}};

@@ -33,7 +33,8 @@ login_css = """
 .login p{text-align:center;color:#bbb;margin:0;font-size:14px}
 .login label{color:#ccc}
 .login input{background:#161616;color:#fff;border-color:#333}
-body[data-role=driver] [data-rmdrv],body[data-role=driver] [data-rmveh],body[data-role=driver] [data-edveh],body[data-role=driver] #fDrv,body[data-role=driver] #fVehAdd,body[data-role=driver] #sDel,body[data-role=driver] details.more,body[data-role=driver] #wDue,body[data-role=driver] #wOdo,body[data-role=driver] .tgt,body[data-role=driver] .own{display:none!important}
+body[data-role=driver] [data-rmdrv],body[data-role=driver] [data-rmveh],body[data-role=driver] [data-edveh],body[data-role=driver] #fDrv,body[data-role=driver] #fVehAdd,body[data-role=driver] #sDel,body[data-role=driver] details.more,body[data-role=driver] #wDue,body[data-role=driver] #wOdo,body[data-role=driver] .tgt,body[data-role=driver] .own,body[data-role=driver] #drvSec,body[data-role=driver] #vehSec,body[data-role=driver] #pumpSec,body[data-role=driver] #placeSec,body[data-role=driver] #oilSec,body[data-role=driver] #kp .f,body[data-role=driver] #kp .h{display:none!important}
+body[data-role=driver] #kp .r{grid-column:1/-1}
 body:not([data-role=owner]) #loginSec{display:none!important}
 body[data-role=driver] #drivers>:not(.acct){display:none!important}
 .splash{position:fixed;inset:0;z-index:60;background:#0a0a0a;display:flex;align-items:center;justify-content:center;transition:opacity .35s}
@@ -47,6 +48,9 @@ body[data-role=driver] #drivers>:not(.acct){display:none!important}
 .sp-bar i{display:block;width:40%;height:100%;background:#c6f432;border-radius:2px;animation:spBar 1s ease-in-out infinite}
 @keyframes spUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes spBar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+.spin{display:inline-block;width:16px;height:16px;border:2.5px solid rgba(10,10,10,.25);border-top-color:#0a0a0a;border-radius:50%;margin-right:8px;vertical-align:-3px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#lGo.busy{opacity:1;cursor:wait}
 .login .err{color:#ff6db4;text-align:center;font-size:14px;min-height:20px}
 """
 R('<style>\n.top{', '<style>' + login_css + '.top{')
@@ -87,6 +91,14 @@ R('''  <div id="drvList" style="display:grid;gap:8px"></div>''',
     </form>
     <div id="lgList" style="display:grid;gap:8px"></div></div>''')
 
+# ---- driver report: only their own numbers, no owner sections
+R('<div class="filters"><label>Vehicle', '<div class="filters own"><label>Vehicle')
+R('<div class="card" style="display:grid;gap:10px"><h2 style="font-size:18px">Share this month</h2>', '<div class="card own" style="display:grid;gap:10px"><h2 style="font-size:18px">Share this month</h2>')
+R('<div class="acts"><button class="go" id="xl"', '<div class="acts own"><button class="go" id="xl"')
+R('<div class="card"><h2 style="font-size:18px;margin-bottom:8px">Where expenses went</h2>', '<div class="card own"><h2 style="font-size:18px;margin-bottom:8px">Where expenses went</h2>')
+R('<div class="card"><h2 style="font-size:18px;margin-bottom:8px">Day by day</h2>', '<div class="card own"><h2 style="font-size:18px;margin-bottom:8px">Day by day</h2>')
+R('<div class="card"><h2 style="font-size:18px;margin-bottom:4px">Monthly table</h2>', '<div class="card own"><h2 style="font-size:18px;margin-bottom:4px">Monthly table</h2>')
+
 # ---- storage layer: Firebase via window.FB (bundled in lib/fb.js)
 R("""  return run(async()=>{const ref=db.doc('days/'+date);try{await ref.update({e:obj})}catch(err){if(err&&err.code==='invalid_argument'){const c={};for(const k in obj)if(obj[k])c[k]=obj[k];await ref.set({date,e:c})}else throw err}});""",
   """  FB.patchDay(date,obj);""")
@@ -126,7 +138,7 @@ function renderLogins(){if(!$('#lgDrv'))return;const v=$('#lgDrv').value;$('#lgD
   $('#lgList').innerHTML=logins.length?logins.map(l=>`<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><span class="tx"><b>${esc(l.name||'')} <span class="chip ${l.role==='owner'?'in':''}">${l.role==='owner'?'Owner':'Driver'}</span></b><small>${esc(l.email)}</small></span><button data-rmlog="${esc(l.email)}" style="min-height:40px">Remove access</button></div>`).join(''):'<div class="empty">No driver logins yet</div>'}
 $('#fLog').onsubmit=async e=>{e.preventDefault();const n=lgRole==='driver'?$('#lgDrv').value:$('#lgName').value.trim(),em=$('#lgEmail').value.trim(),pw=$('#lgPw').value;
   if(lgRole==='driver'&&!n)return toast('Select the driver');if(!/^\S+@\S+\.\S+$/.test(em))return toast('Enter a proper email');if(pw.length<6)return toast('Password needs 6 or more letters');
-  const b=$('#lgGo');b.disabled=true;b.textContent='Making login…';
+  const b=$('#lgGo');if(b.disabled)return;b.disabled=true;b.innerHTML='<span class="spin"></span>Making login…';
   try{await FB.addLogin(em,pw,n,lgRole);toast((lgRole==='owner'?'Owner':'Driver')+' login ready',em+' · '+pw);$('#lgEmail').value='';$('#lgPw').value='';$('#lgName').value=''}catch(err){const c=err&&err.code||'';toast(/weak-password/.test(c)?'Password too weak':/invalid-email/.test(c)?'Email not valid':/network/.test(c)?'No internet':'Could not make login ('+c+')')}
   b.disabled=false;b.textContent='Make login'};
 $('#lgList').onclick=async e=>{const b=e.target.closest('[data-rmlog]');if(!b)return;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Sure?';return}try{await FB.removeLogin(b.dataset.rmlog);toast('Access removed')}catch(err){toast('Could not remove')}};
@@ -159,9 +171,9 @@ R("""(async()=>{const C=window.claude;
   if(!C||!window.FB){setTimeout(()=>{const sp=$('#splash');if(sp)sp.remove()},1200);drivers=local.drivers||[];vehicles=local.vehicles||[];renderDrivers();setStatus('This phone only');ready=true;listenMonth();listenDay();return}
   FB.init(C);live=true;
   const errTxt=c=>/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)?'Wrong email or password':/network/.test(c)?'No internet. Connect and try again.':/too-many/.test(c)?'Too many tries. Wait a minute.':'Could not sign in ('+c+')';
-  $('#fLogin').onsubmit=async e=>{e.preventDefault();$('#lErr').textContent='';$('#lGo').disabled=true;$('#lGo').textContent='Signing in…';
-    try{await FB.login($('#lEmail').value.trim(),$('#lPw').value)}catch(err){$('#lErr').textContent=errTxt(err&&err.code||'')}
-    $('#lGo').disabled=false;$('#lGo').textContent='Sign in'};
+  const lgReset=()=>{const b=$('#lGo');b.disabled=false;b.classList.remove('busy');b.textContent='Sign in';['#lEmail','#lPw'].forEach(i=>$(i).disabled=false)};
+  $('#fLogin').onsubmit=async e=>{e.preventDefault();const b=$('#lGo');if(b.disabled)return;$('#lErr').textContent='';b.disabled=true;b.classList.add('busy');b.innerHTML='<span class="spin"></span>Signing in…';['#lEmail','#lPw'].forEach(i=>$(i).disabled=true);
+    try{await FB.login($('#lEmail').value.trim(),$('#lPw').value);b.innerHTML='<span class="spin"></span>Opening your account…'}catch(err){$('#lErr').textContent=errTxt(err&&err.code||'');lgReset()}};
   $('#logout').onclick=async()=>{const b=$('#logout');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to sign out';return}b.dataset.armed='';b.textContent='Sign out';await FB.logout()};
   $('#rbOut').onclick=()=>FB.logout();
   let started=false;
@@ -174,7 +186,8 @@ R("""(async()=>{const C=window.claude;
     $('#who').textContent=u?'Signed in as '+u.email+(ok?' · '+(u.role==='owner'?'Owner':'Driver: '+u.name):''):'Not signed in';
     stop();
     if(ok){LS.set('taxi-email',u.email);if(u.role==='driver'){drivers=[u.name];shift.driver=u.name;LS.set('taxi-shift',shift);LS.set('taxi-drv',u.name)}setStatus('Connecting…');ready=true;listenDrivers();listenVehicles();listenTargets();listenMonth();listenDay();if(u.role==='owner')listenLogins();started=true}
-    else if(!u)$('#lEmail').value=LS.get('taxi-email','')}
+    else if(!u){lgReset();$('#lEmail').value=LS.get('taxi-email','')}
+    else lgReset()}
   $('#rbClaim').onclick=async()=>{const b=$('#rbClaim');if(b.disabled)return;b.disabled=true;b.textContent='Setting up…';let err=null;try{await FB.claimOwner()}catch(e){err=e}
     let u=null;try{u=await FB.recheck()}catch(e){}b.disabled=false;b.textContent="Yes, I'm the owner";
     if(u&&u.role==='owner'){toast('You are the owner');apply(u);return}

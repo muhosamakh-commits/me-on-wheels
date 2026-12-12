@@ -38,7 +38,8 @@ label{display:grid;gap:5px;font-size:14px;font-weight:600;color:var(--mut)}
 .login p{text-align:center;color:#bbb;margin:0;font-size:14px}
 .login label{color:#ccc}
 .login input{background:#161616;color:#fff;border-color:#333}
-body[data-role=driver] [data-rmdrv],body[data-role=driver] [data-rmveh],body[data-role=driver] [data-edveh],body[data-role=driver] #fDrv,body[data-role=driver] #fVehAdd,body[data-role=driver] #sDel,body[data-role=driver] details.more,body[data-role=driver] #wDue,body[data-role=driver] #wOdo,body[data-role=driver] .tgt,body[data-role=driver] .own{display:none!important}
+body[data-role=driver] [data-rmdrv],body[data-role=driver] [data-rmveh],body[data-role=driver] [data-edveh],body[data-role=driver] #fDrv,body[data-role=driver] #fVehAdd,body[data-role=driver] #sDel,body[data-role=driver] details.more,body[data-role=driver] #wDue,body[data-role=driver] #wOdo,body[data-role=driver] .tgt,body[data-role=driver] .own,body[data-role=driver] #drvSec,body[data-role=driver] #vehSec,body[data-role=driver] #pumpSec,body[data-role=driver] #placeSec,body[data-role=driver] #oilSec,body[data-role=driver] #kp .f,body[data-role=driver] #kp .h{display:none!important}
+body[data-role=driver] #kp .r{grid-column:1/-1}
 body:not([data-role=owner]) #loginSec{display:none!important}
 body[data-role=driver] #drivers>:not(.acct){display:none!important}
 .splash{position:fixed;inset:0;z-index:60;background:#0a0a0a;display:flex;align-items:center;justify-content:center;transition:opacity .35s}
@@ -52,6 +53,9 @@ body[data-role=driver] #drivers>:not(.acct){display:none!important}
 .sp-bar i{display:block;width:40%;height:100%;background:#c6f432;border-radius:2px;animation:spBar 1s ease-in-out infinite}
 @keyframes spUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes spBar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+.spin{display:inline-block;width:16px;height:16px;border:2.5px solid rgba(10,10,10,.25);border-top-color:#0a0a0a;border-radius:50%;margin-right:8px;vertical-align:-3px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#lGo.busy{opacity:1;cursor:wait}
 .login .err{color:#ff6db4;text-align:center;font-size:14px;min-height:20px}
 .top{background:#0a0a0a;color:#fff;border-bottom:4px solid var(--em)}.top h1{color:var(--em)}
 .top .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:14px}
@@ -115,6 +119,7 @@ body[data-role=driver] #drivers>:not(.acct){display:none!important}
 .chip{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--emk);color:var(--ink);margin-right:4px;vertical-align:1px}
 .vplate{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.4px;padding:0 6px;border:1.5px solid #0a0a0a;border-radius:5px;margin-right:4px;vertical-align:1px;line-height:1.5;white-space:nowrap;color:#0a0a0a;background:var(--em)}
 .chip.in{background:#0a0a0a;color:#c6f432;border:1px solid #c6f432}
+.tall{background:none!important;min-height:36px;width:100%;font-size:13px;color:var(--mut);font-weight:400;margin-top:4px;padding:6px}.tall b{color:var(--ink);text-decoration:underline}
 .empty{padding:26px 16px;border:1.5px dashed var(--ln);border-radius:var(--r);text-align:center;color:var(--mut)}
 </style>
 <main>
@@ -131,6 +136,7 @@ body[data-role=driver] #drivers>:not(.acct){display:none!important}
     <button class="q-fuel" data-new="fuel"><span>+</span>Expense</button>
   </div>
   <div class="sum" id="tSum"></div>
+  <button type="button" class="tall" id="tAll" hidden></button>
   <div class="list" id="tList"></div>
 </section>
 
@@ -228,18 +234,18 @@ details.day .list{margin:0;padding:0 10px 10px}
 </style>
 <section id="report" class="wrap page" hidden>
   <div class="mbar"><button id="mPrev" aria-label="Previous month">‹</button><input type="month" id="month" aria-label="Month"><button id="mNext" aria-label="Next month">›</button></div>
-  <div class="filters"><label>Vehicle<select id="rfVeh"></select></label><label>Driver<select id="rfDrv"></select></label></div>
+  <div class="filters own"><label>Vehicle<select id="rfVeh"></select></label><label>Driver<select id="rfDrv"></select></label></div>
   <div class="kp" id="kp"></div>
   <div class="card"><h2 style="font-size:18px;margin-bottom:8px">Local vs inDrive</h2><div class="split" id="split"></div></div>
-  <div class="card"><h2 style="font-size:18px;margin-bottom:8px">Where expenses went</h2><div class="bars" id="ecat"></div></div>
-  <div class="card"><h2 style="font-size:18px;margin-bottom:8px">Day by day</h2>
+  <div class="card own"><h2 style="font-size:18px;margin-bottom:8px">Where expenses went</h2><div class="bars" id="ecat"></div></div>
+  <div class="card own"><h2 style="font-size:18px;margin-bottom:8px">Day by day</h2>
     <div class="lg"><span><i></i>Ride charges</span><span><i class="f"></i>Expenses</span><span>Right side: saving</span></div>
     <div class="bars" id="bars" style="margin-top:10px"></div></div>
-  <div class="card"><h2 style="font-size:18px;margin-bottom:4px">Monthly table</h2>
+  <div class="card own"><h2 style="font-size:18px;margin-bottom:4px">Monthly table</h2>
     <p class="sub" style="margin:0 0 8px">Saving = ride charges − fuel − other expenses (worked out automatically)</p>
     <div class="scroll"><table id="daily"></table></div></div>
-  <div class="card" style="display:grid;gap:10px"><h2 style="font-size:18px">Share this month</h2><div class="share"><a class="wa" id="mWa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 .8a4 4 0 0 1-2.2-2.2l.8-1-1-2z"/></svg>WhatsApp</a><a class="em" id="mEm" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email</a><button class="pdf" id="mPdf" hidden><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg>PDF</button><button id="mCp">Copy</button></div><p class="sub" id="pdfNote" style="margin:0" hidden>PDF opens the share menu: pick WhatsApp, Gmail, Drive or Files.</p></div>
-  <div class="acts"><button class="go" id="xl" hidden>Download Excel</button><button id="copy">Copy for Excel</button></div>
+  <div class="card own" style="display:grid;gap:10px"><h2 style="font-size:18px">Share this month</h2><div class="share"><a class="wa" id="mWa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-1 .8a4 4 0 0 1-2.2-2.2l.8-1-1-2z"/></svg>WhatsApp</a><a class="em" id="mEm" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email</a><button class="pdf" id="mPdf" hidden><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg>PDF</button><button id="mCp">Copy</button></div><p class="sub" id="pdfNote" style="margin:0" hidden>PDF opens the share menu: pick WhatsApp, Gmail, Drive or Files.</p></div>
+  <div class="acts own"><button class="go" id="xl" hidden>Download Excel</button><button id="copy">Copy for Excel</button></div>
   <div class="card" id="oilSec" hidden><h2 style="font-size:18px;margin-bottom:8px">Oil change status</h2><div id="oilList" style="display:grid;gap:10px"></div></div>
   <div class="card" id="pumpSec" hidden><h2 style="font-size:18px;margin-bottom:8px">Fuel by pump</h2><div class="scroll"><table id="byPump"></table></div></div>
   <div class="card" id="placeSec" hidden><h2 style="font-size:18px;margin-bottom:8px">Shops and places</h2><div class="scroll"><table id="byPlace"></table></div></div>
@@ -509,17 +515,20 @@ $('#shGo').onclick=async()=>{if(!ready)return toast('Still connecting…');
     if(needStart){const o={id:uid(),type:'odo',veh:shV,driver:shD,start,time:nowT()};await patchDay(today(),{[o.id]:o});await bumpOdo(shV,start);ns={driver:shD,veh:shV,since:nowT(),odoStart:start,odo:o,odoDate:today()}}
     else if(!shV)ns={driver:shD,veh:'',since:shift.since||nowT()};
     else if(!shift.since)ns.since=nowT();
-    shift=ns;LS.set('taxi-shift',shift);if(shD)LS.set('taxi-drv',shD);renderShift();renderDrivers();$('#shOv').hidden=true;
+    shift=ns;LS.set('taxi-shift',shift);if(shD)LS.set('taxi-drv',shD);todayAll=false;renderShift();renderDrivers();renderToday();$('#shOv').hidden=true;
     toast(needEnd&&end&&shift.odoStart==null?'Shift closed':'Driving: '+[shD,shV].filter(Boolean).join(' · '))}catch(err){toast(errMsg(err))}};
 $('#shEnd').onclick=async()=>{if(false){shEnding=true;renderShiftPick();$('#shEndOdo').focus();return toast('Enter the odometer reading to end the shift')}
   let end=null;if(false){end=readOdo('#shEndOdo',shift.odoStart,'End reading');if(end==null)return}
   try{if(end!=null)await closeOdo(end);const km=end!=null?end-shift.odoStart:0;shift={driver:'',veh:''};LS.set('taxi-shift',shift);renderShift();$('#shOv').hidden=true;toast('Shift ended'+(km>0?' · '+fmt(km)+' km driven':''))}catch(err){toast(errMsg(err))}};
 function renderDayHead(){const d=pD(day),t=today();$$('#dq button').forEach(b=>b.setAttribute('aria-pressed',addD(t,+b.dataset.jump)===day));$('#dName').textContent=day===t?'Today':day===addD(t,-1)?'Yesterday':DN[d.getDay()]+', '+dLabel(day);$('#dSub').textContent=(day===t||day===addD(t,-1)?DN[d.getDay()]+', '+dLabel(day)+' · ':'')+'tap to change';$('#dayIn').value=day}
-function renderToday(){const L=entries(dayDoc).sort(byTime),t=totals(L);$('#rCount').textContent=t.n?t.n+' ride'+(t.n===1?'':'s')+' so far':'No rides yet';
+let todayAll=false;
+function renderToday(){const AL=entries(dayDoc),multi=drivers.length>1||new Set(AL.map(x=>x.driver).filter(Boolean)).size>1,one=!todayAll&&multi&&shift.driver,L=AL.filter(x=>!one||x.driver===shift.driver).sort(byTime),t=totals(L);
+  $('#tAll').hidden=!(multi&&shift.driver);$('#tAll').innerHTML=one?'Showing '+esc(shift.driver)+' only · <b>Show all drivers</b>':'Showing all drivers · <b>Show '+esc(shift.driver)+' only</b>';$('#rCount').textContent=t.n?t.n+' ride'+(t.n===1?'':'s')+' so far':'No rides yet';
   $('#tSum').innerHTML=`<div><b>${rs(t.ride)}</b><span>${t.n} ride${t.n===1?'':'s'}</span></div><div><b>${rs(t.cost)}</b><span>Expenses${t.exp?' (fuel '+rs(t.fuel)+')':''}</span></div><div class="hand ${L.length?mood(t.save,tgtOf(L)).c:''}">${L.length?`<span class="emo" aria-hidden="true">${mood(t.save,tgtOf(L)).e}</span>`:''}<b>${rs(t.save)}</b><span>Saving (rides − expenses)${L.length?' · '+mood(t.save,tgtOf(L)).t+(day===today()?' day so far':' day'):''}</span></div>`;
   const oh='';
   $('#tList').innerHTML=oh+(L.length?'<h3>Entries</h3>'+(()=>{let n=0;return L.map(x=>itemHTML(x,day,x.type==='ride'?++n:0))})().join(''):(oh?'':'<div class="empty">Nothing added for this day.<br>Tap <b>+ Ride</b> or <b>+ Expense</b> above.</div>'))}
 $$('#dq button').forEach(b=>b.onclick=()=>{day=addD(today(),+b.dataset.jump);listenDay()});
+$('#tAll').onclick=()=>{todayAll=!todayAll;renderToday()};
 $('#dPrev').onclick=()=>{day=addD(day,-1);listenDay()};
 $('#dNext').onclick=()=>{day=addD(day,1);listenDay()};
 $('#dayIn').onchange=e=>{if(e.target.value){day=e.target.value;listenDay()}};
@@ -800,7 +809,7 @@ function renderLogins(){if(!$('#lgDrv'))return;const v=$('#lgDrv').value;$('#lgD
   $('#lgList').innerHTML=logins.length?logins.map(l=>`<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><span class="tx"><b>${esc(l.name||'')} <span class="chip ${l.role==='owner'?'in':''}">${l.role==='owner'?'Owner':'Driver'}</span></b><small>${esc(l.email)}</small></span><button data-rmlog="${esc(l.email)}" style="min-height:40px">Remove access</button></div>`).join(''):'<div class="empty">No driver logins yet</div>'}
 $('#fLog').onsubmit=async e=>{e.preventDefault();const n=lgRole==='driver'?$('#lgDrv').value:$('#lgName').value.trim(),em=$('#lgEmail').value.trim(),pw=$('#lgPw').value;
   if(lgRole==='driver'&&!n)return toast('Select the driver');if(!/^\S+@\S+\.\S+$/.test(em))return toast('Enter a proper email');if(pw.length<6)return toast('Password needs 6 or more letters');
-  const b=$('#lgGo');b.disabled=true;b.textContent='Making login…';
+  const b=$('#lgGo');if(b.disabled)return;b.disabled=true;b.innerHTML='<span class="spin"></span>Making login…';
   try{await FB.addLogin(em,pw,n,lgRole);toast((lgRole==='owner'?'Owner':'Driver')+' login ready',em+' · '+pw);$('#lgEmail').value='';$('#lgPw').value='';$('#lgName').value=''}catch(err){const c=err&&err.code||'';toast(/weak-password/.test(c)?'Password too weak':/invalid-email/.test(c)?'Email not valid':/network/.test(c)?'No internet':'Could not make login ('+c+')')}
   b.disabled=false;b.textContent='Make login'};
 $('#lgList').onclick=async e=>{const b=e.target.closest('[data-rmlog]');if(!b)return;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Sure?';return}try{await FB.removeLogin(b.dataset.rmlog);toast('Access removed')}catch(err){toast('Could not remove')}};
@@ -817,9 +826,9 @@ window.onAndroidBack=()=>{if(!$('#ov').hidden){closeSheet();return '1'}if($('#to
   if(!C||!window.FB){setTimeout(()=>{const sp=$('#splash');if(sp)sp.remove()},1200);drivers=local.drivers||[];vehicles=local.vehicles||[];renderDrivers();setStatus('This phone only');ready=true;listenMonth();listenDay();return}
   FB.init(C);live=true;
   const errTxt=c=>/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)?'Wrong email or password':/network/.test(c)?'No internet. Connect and try again.':/too-many/.test(c)?'Too many tries. Wait a minute.':'Could not sign in ('+c+')';
-  $('#fLogin').onsubmit=async e=>{e.preventDefault();$('#lErr').textContent='';$('#lGo').disabled=true;$('#lGo').textContent='Signing in…';
-    try{await FB.login($('#lEmail').value.trim(),$('#lPw').value)}catch(err){$('#lErr').textContent=errTxt(err&&err.code||'')}
-    $('#lGo').disabled=false;$('#lGo').textContent='Sign in'};
+  const lgReset=()=>{const b=$('#lGo');b.disabled=false;b.classList.remove('busy');b.textContent='Sign in';['#lEmail','#lPw'].forEach(i=>$(i).disabled=false)};
+  $('#fLogin').onsubmit=async e=>{e.preventDefault();const b=$('#lGo');if(b.disabled)return;$('#lErr').textContent='';b.disabled=true;b.classList.add('busy');b.innerHTML='<span class="spin"></span>Signing in…';['#lEmail','#lPw'].forEach(i=>$(i).disabled=true);
+    try{await FB.login($('#lEmail').value.trim(),$('#lPw').value);b.innerHTML='<span class="spin"></span>Opening your account…'}catch(err){$('#lErr').textContent=errTxt(err&&err.code||'');lgReset()}};
   $('#logout').onclick=async()=>{const b=$('#logout');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again to sign out';return}b.dataset.armed='';b.textContent='Sign out';await FB.logout()};
   $('#rbOut').onclick=()=>FB.logout();
   let started=false;
@@ -832,7 +841,8 @@ window.onAndroidBack=()=>{if(!$('#ov').hidden){closeSheet();return '1'}if($('#to
     $('#who').textContent=u?'Signed in as '+u.email+(ok?' · '+(u.role==='owner'?'Owner':'Driver: '+u.name):''):'Not signed in';
     stop();
     if(ok){LS.set('taxi-email',u.email);if(u.role==='driver'){drivers=[u.name];shift.driver=u.name;LS.set('taxi-shift',shift);LS.set('taxi-drv',u.name)}setStatus('Connecting…');ready=true;listenDrivers();listenVehicles();listenTargets();listenMonth();listenDay();if(u.role==='owner')listenLogins();started=true}
-    else if(!u)$('#lEmail').value=LS.get('taxi-email','')}
+    else if(!u){lgReset();$('#lEmail').value=LS.get('taxi-email','')}
+    else lgReset()}
   $('#rbClaim').onclick=async()=>{const b=$('#rbClaim');if(b.disabled)return;b.disabled=true;b.textContent='Setting up…';let err=null;try{await FB.claimOwner()}catch(e){err=e}
     let u=null;try{u=await FB.recheck()}catch(e){}b.disabled=false;b.textContent="Yes, I'm the owner";
     if(u&&u.role==='owner'){toast('You are the owner');apply(u);return}
