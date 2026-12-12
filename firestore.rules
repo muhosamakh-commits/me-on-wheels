@@ -1,0 +1,46 @@
+rules_version = '2';
+// Me on Wheels: owner sees and edits everything; drivers see and add only their own entries.
+// Paste this into Firebase console > Firestore Database > Rules, then Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function ownerDoc() { return /databases/$(database)/documents/meta/owner; }
+    function isOwner() { return signedIn() && exists(ownerDoc()) && get(ownerDoc()).data.uid == request.auth.uid; }
+    function isDriver() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(myEmail()))
+        && get(/databases/$(database)/documents/users/$(myEmail())).data.role == 'driver';
+    }
+    function isMember() { return isOwner() || isDriver(); }
+
+    // The first account that taps "I'm the owner" becomes owner. Nobody can change it afterwards.
+    match /meta/owner {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+    match /meta/drivers {
+      allow read: if isMember();
+      allow write: if isOwner();
+    }
+    match /meta/vehicles {
+      allow read, write: if isMember();
+    }
+    match /users/{email} {
+      allow read: if isOwner() || (signedIn() && email == myEmail());
+      allow write: if isOwner();
+    }
+    match /days/{id} {
+      allow read: if isOwner() || (isDriver() && resource.data.uid == request.auth.uid);
+      allow create: if isOwner() || (isDriver()
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.date + '__' + request.auth.uid);
+      // Drivers can add and fix their own entries but not remove them.
+      allow update: if isOwner() || (isDriver()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.e.keys().hasAll(resource.data.e.keys()));
+      allow delete: if isOwner();
+    }
+  }
+}

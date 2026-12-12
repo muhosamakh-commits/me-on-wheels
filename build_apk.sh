@@ -22,7 +22,7 @@ rm -rf $OUT && mkdir -p $OUT/res $OUT/classes $OUT/dex
 $BT/aapt2 compile --dir $A/res -o $OUT/res/compiled.zip
 $BT/aapt2 link -o $OUT/base.apk -I $JAR --manifest $A/AndroidManifest.xml \
   -A $ROOT/assets $OUT/res/compiled.zip --java $OUT/gen --auto-add-overlay \
-  --min-sdk-version 24 --target-sdk-version 34 --version-code 1 --version-name 1.0
+  --min-sdk-version 24 --target-sdk-version 34 --version-code $((${GITHUB_RUN_NUMBER:-1}+100)) --version-name "2.${GITHUB_RUN_NUMBER:-0}" --replace-version
 echo "Java sources:"; find $A/src $OUT/gen -name '*.java'
 javac --release 8 -nowarn -Xlint:-options -encoding UTF-8 -classpath $JAR \
   -d $OUT/classes $(find $A/src $OUT/gen -name '*.java') || javac -source 8 -target 8 -Xlint:-options -encoding UTF-8 -bootclasspath $JAR -classpath $JAR -d $OUT/classes $(find $A/src $OUT/gen -name '*.java')
